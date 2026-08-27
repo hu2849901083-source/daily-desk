@@ -1,0 +1,30 @@
+{
+  "name": "alex-desk",
+  "version": "1.10.22",
+  "private": true,
+  "description": "Daily Desk - a local daily notes and tasks dashboard",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hu2849901083-source/daily-desk.git"
+  },
+  "bugs": {
+    "url": "https://github.com/hu2849901083-source/daily-desk/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node esbuild.config.mjs",
+    "check": "node --check main.js && node --test tests/*.test.cjs",
+    "test": "node --test tests/*.test.cjs"
+  },
+  "dependencies": {
+    "ogl": "^1.0.11"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "linkedom": "^0.18.13",
+    "moment": "^2.30.1"
+  }
+}

@@ -1,0 +1,39 @@
+name: Bug report / 问题报告
+description: Report a reproducible bug / 报告可以复现的问题
+title: "[问题] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Do not share private notes, paths or security details. / 请勿公开私人笔记、路径或漏洞细节。
+  - type: input
+    id: plugin-version
+    attributes:
+      label: Plugin version / 插件版本
+      placeholder: "1.10.22"
+    validations:
+      required: true
+  - type: input
+    id: obsidian-version
+    attributes:
+      label: Obsidian version, OS and interface language / Obsidian、系统版本与界面语言
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / 复现步骤
+      description: Use a minimal, privacy-safe example. / 请使用不含隐私的最小示例。
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual result / 预期与实际结果
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Errors or screenshots / 错误信息或截图
+      description: Remove private names and paths before posting. / 提交前请删除私人名称和路径。

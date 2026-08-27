@@ -1,0 +1,113 @@
+# Daily Desk
+
+A local home for daily notes, tasks, and writing activity.
+
+把每日笔记、待办与写作积累，收拢到一个本地主页。
+
+[![Release](https://img.shields.io/github/v/release/hu2849901083-source/daily-desk)](https://github.com/hu2849901083-source/daily-desk/releases)
+[![License](https://img.shields.io/github/license/hu2849901083-source/daily-desk)](LICENSE)
+
+English · 简体中文 · Desktop only / 仅桌面端
+
+## Preview / 界面预览
+
+| Light / 浅色 | Dark / 深色 |
+| --- | --- |
+| ![Light overview / 浅色总览](assets/screenshots/light.png) | ![Dark overview / 深色总览](assets/screenshots/dark.png) |
+| ![Light details / 浅色功能区](assets/screenshots/light-details.png) | ![Dark details / 深色功能区](assets/screenshots/dark-details.png) |
+
+Screenshots show a customized Chinese interface. Sample notes, avatars and cover photos are not bundled.
+
+截图展示自定义后的中文界面；示例笔记、头像和横幅原图不随插件提供。
+
+## English
+
+### What it does
+
+Daily Desk brings daily notes, Markdown tasks, character counts, a writing heatmap, and a life timeline into a single local dashboard. Statistics link back to their source notes. No Dataview, Templater, account, or cloud service is required.
+
+- Read today's note and open its source.
+- Collect tasks from the whole vault or selected folders. Check off tasks directly and see the five most recently completed items.
+- Explore note counts, character totals and 12–52 weeks of writing activity.
+- Browse past dates with a timeline and calendar.
+- Customize the avatar, image carousel, elastic banner, palette, and light/dark appearance.
+- Optionally enable a system audio visualizer with four styles, theme/custom colors, sensitivity control, and fade-out after ten seconds of silence.
+
+### Language
+
+The interface follows **Obsidian → Settings → General → Language** after restarting Obsidian. Version **1.10.22** fully supports **English and Simplified Chinese**; other languages fall back to English. No online translation is used.
+
+Built-in greetings, settings, buttons, tooltips, empty states, dates, numbers and default captions switch together. Custom names, titles, note content, image paths and folder paths are never translated. Leave a customizable text field blank to use its language-aware default. Legacy values that exactly match a shipped default are migrated once.
+
+The public plugin name remains **Daily Desk** in every language. Previously known as Alex Desk / 每日专注主页, it retains the ID `alex-desk` so existing settings remain compatible.
+
+### Install
+
+Requires **Obsidian 1.8.7 or newer, desktop only**. Community-directory submission is being prepared; this README does not imply approval.
+
+Until listed, download the three individual assets from [Releases](https://github.com/hu2849901083-source/daily-desk/releases):
+
+- `main.js`
+- `manifest.json`
+- `styles.css`
+
+Put them in `<vault>/.obsidian/plugins/alex-desk/`, restart Obsidian and enable **Daily Desk**. When upgrading, preserve your existing `data.json`. GitHub's automatically generated source ZIP is not an installation package.
+
+### First setup and privacy
+
+Choose your daily notes folder, avatar and cover paths. Leave task folders blank for the whole vault, or enter multiple folders. The audio visualizer is off by default.
+
+All notes, statistics and settings stay local. On Windows, the visualizer starts a hidden PowerShell process to read speaker output levels. Other desktop environments may use a screen/system-audio capture interface; support and permission prompts vary. Audio is processed only in memory, never saved, transcribed or uploaded. See [Privacy](PRIVACY.md) and [Security](SECURITY.md).
+
+## 简体中文
+
+### 插件用途
+
+Daily Desk 将每日笔记、Markdown 待办、字数统计、写作热力图和人生日期回看整合到一个本地主页。统计结果可以跳转至来源笔记，无需 Dataview、Templater、账户或云服务。
+
+- 阅读当日笔记并跳转原文。
+- 汇总全库或指定多个文件夹的待办，直接勾选，显示最近完成的五项。
+- 查看笔记数量、字符数和最近 12–52 周的写作记录。
+- 使用日期滚轮和日历回看过去。
+- 自定义头像、图片轮播、弹性横幅、配色和昼夜模式。
+- 可选系统音频频谱：四种样式、主题/自定义颜色、灵敏度调节，以及静音十秒后渐隐。
+
+### 自动跟随语言
+
+在 **Obsidian → 设置 → 常规 → 语言** 中切换并重启后，插件随之切换。**1.10.22 完整支持简体中文和英文，其他语言回退英文**，不使用在线翻译。
+
+预设问候、设置项、按钮、提示、空状态、日期、数字和默认文案一起切换。你填写的称呼、标题、笔记正文、图片路径和文件夹路径保持原样。自定义文字字段留空时使用当前语言的默认文案；旧设置中与历史默认文案完全相同的值会进行一次迁移。
+
+插件对外名称统一为 **Daily Desk**，不随语言变化。旧名为 Alex Desk / 每日专注主页，ID 仍是 `alex-desk`，已有安装与设置可以继续使用。
+
+### 安装
+
+需要 **Obsidian 1.8.7 及以上，仅支持桌面端**。目前正在准备社区商店提交，本说明不代表已经通过审核。
+
+上架前，请在 [Releases](https://github.com/hu2849901083-source/daily-desk/releases) 下载三个独立附件：`main.js`、`manifest.json`、`styles.css`。放入 `<仓库>/.obsidian/plugins/alex-desk/`，重启并启用 **Daily Desk**。升级时保留自己的 `data.json`，不要把 GitHub 自动生成的源码压缩包当成安装包。
+
+### 首次设置与隐私
+
+确认每日笔记文件夹、头像和横幅图片路径。待办文件夹留空表示扫描全库，也可填写多个文件夹。音频频谱默认关闭。
+
+笔记、统计和设置均在本地处理。Windows 频谱通过隐藏 PowerShell 进程读取系统输出峰值；其他桌面环境可能使用屏幕/系统音频采集接口，支持情况和权限提示因环境而异。音频只在内存中分析，不保存、不转写、不上传。详见[隐私说明](PRIVACY.md)和[安全策略](SECURITY.md)。
+
+## Development / 开发
+
+~~~bash
+npm ci
+npm run build
+npm run check
+~~~
+
+Edit `src/` and `styles.css`; the build bundles runtime dependencies and translations into `main.js`. Tests cover both languages and settings migration.
+
+修改 `src/` 与 `styles.css`，构建将运行依赖和翻译打包进 `main.js`；测试覆盖两种语言和设置迁移。
+
+[Contributing / 贡献指南](CONTRIBUTING.md) · [Publishing / 发布流程](PUBLISHING.md) · [Submission / 上架资料](COMMUNITY_SUBMISSION.md) · [Changelog / 更新记录](CHANGELOG.md)
+
+## License / 许可证
+
+The project's original code is MIT licensed. Adapted React Bits ElasticMesh code is subject to **MIT + Commons Clause**; OGL is under **Unlicense**. These third-party terms still apply. See [LICENSE](LICENSE) and [Third-party notices](THIRD_PARTY_NOTICES.md).
+
+项目原创代码采用 MIT 许可证；改编的 React Bits ElasticMesh 代码适用 **MIT + Commons Clause**，OGL 适用 **Unlicense**。第三方条款仍然有效，请阅读相关声明。

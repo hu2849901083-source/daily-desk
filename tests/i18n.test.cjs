@@ -1,0 +1,112 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { createI18n, messages, defaultText } = require('../src/i18n');
+const { createHarness } = require('./helpers/harness.cjs');
+
+test('Obsidian language determines the UI, with explicit English fallback', () => {
+  for (const code of ['zh', 'zh-CN', 'zh_Hans', 'zh-hans-CN']) {
+    assert.equal(createI18n(() => code).t('今天'), '今天');
+  }
+  for (const code of ['en', 'en-GB', 'de', 'fr', 'ja', 'zh-TW', undefined]) {
+    assert.equal(createI18n(() => code).t('今天'), 'Today');
+  }
+});
+
+test('all English messages are translated and keep every placeholder', () => {
+  for (const [key, value] of Object.entries(messages)) {
+    assert.ok(value.length > 0, key);
+    assert.doesNotMatch(value, /\p{Script=Han}/u, key);
+    assert.deepEqual([...key.matchAll(/\{\d+\}/g)].map(m => m[0]).sort(), [...value.matchAll(/\{\d+\}/g)].map(m => m[0]).sort(), key);
+  }
+  const source = fs.readFileSync(path.join(__dirname, '../src/main.js'), 'utf8');
+  for (const match of source.matchAll(/\bt\(("(?:\\.|[^"\\])*")/g)) {
+    assert.ok(Object.hasOwn(messages, JSON.parse(match[1])), match[1]);
+  }
+});
+
+test('interpolated text is not re-translated or interpreted as a replacement pattern', () => {
+  const en = createI18n(() => 'en');
+  assert.equal(en.t('打开 {0}', '今天 $& <note>'), 'Open 今天 $& <note>');
+});
+
+test('default text migrates once; custom text, paths and future explicit overrides survive', () => {
+  let code = 'zh';
+  const i18n = createI18n(() => code);
+  const settings = { ...defaultText, displayName: 'Alex', todayTitle: '我的今天', dailyFolder: '每日随笔', taskFolders: '项目\nProjects' };
+  assert.equal(i18n.migrateTextSettings(settings), true);
+  assert.equal(settings.displayName, 'Alex');
+  assert.equal(settings.todayTitle, '我的今天');
+  assert.equal(settings.motto, '');
+  code = 'en';
+  assert.equal(i18n.settingText(settings, 'motto'), messages[defaultText.motto]);
+  assert.equal(i18n.settingText(settings, 'todayTitle'), '我的今天');
+  assert.equal(settings.dailyFolder, '每日随笔');
+  assert.equal(settings.taskFolders, '项目\nProjects');
+  settings.todayTitle = '当下';
+  assert.equal(i18n.migrateTextSettings(settings), false);
+  assert.equal(i18n.settingText(settings, 'todayTitle'), '当下');
+});
+
+test('dates, weekdays and compact numbers follow the UI language without changing Moment', () => {
+  const date = new Date(2026, 7, 27, 9);
+  const en = createI18n(() => 'en');
+  const zh = createI18n(() => 'zh');
+  assert.match(en.formatDate(date), /August 27, 2026/);
+  assert.match(zh.formatDate(date), /2026年8月27日/);
+  assert.equal(en.formatNumber(140000, true), '140K');
+  assert.equal(zh.formatNumber(140000, true), '14.0万');
+  assert.deepEqual(en.weekdays(), ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
+});
+
+for (const code of ['en', 'zh']) {
+  for (const populated of [false, true]) {
+    test(`${code} full home, settings, calendar and task filters render (${populated ? 'populated' : 'empty'})`, async () => {
+      const notes = populated ? {
+        'Daily Notes/2026-08-27.md': '# My journal\nA good day.\n- [ ] Plan tomorrow\n- [x] Read a page',
+        'Projects/Example.md': '- [ ] Finish a small task',
+      } : {};
+      const h = await createHarness(code, { dailyFolder: 'Daily Notes' }, notes);
+      await h.view.render();
+      h.plugin.settingTab.display();
+      assert.deepEqual(h.errors, []);
+      assert.equal(h.view.contentEl.querySelector('.ad-error'), null);
+      assert.equal(h.view.getDisplayText(), 'Daily Desk');
+      assert.match(h.view.contentEl.textContent, code === 'en' ? /Task pickup/ : /待办拾取/);
+      assert.match(h.plugin.settingTab.containerEl.textContent, code === 'en' ? /Choose image/ : /选择图片/);
+      h.view.contentEl.querySelector('.ad-life-today-button').click();
+      assert.match(h.document.querySelector('.ad-life-calendar-weekdays').textContent, code === 'en' ? /MonTue/ : /一二/);
+      h.view.contentEl.querySelectorAll('.ad-task-filters button')[1].click();
+      if (code === 'en') {
+        assert.doesNotMatch(h.document.body.textContent, /\p{Script=Han}/u);
+        for (const node of h.document.querySelectorAll('[aria-label], [title], [data-label], [placeholder]')) {
+          for (const attr of ['aria-label', 'title', 'data-label', 'placeholder']) assert.doesNotMatch(node.getAttribute(attr) || '', /\p{Script=Han}/u);
+        }
+      }
+    });
+  }
+}
+
+test('a restart in English preserves Chinese user text and Markdown task writeback', async () => {
+  const initial = await createHarness('zh', { ...defaultText, displayName: 'Alex', todayTitle: '我的文字', dailyFolder: '每日随笔' });
+  const h = await createHarness('en', initial.plugin.persisted, { '每日随笔/2026-08-27.md': '- [ ] 整理笔记\r\n- [x] 已完成\r\n' });
+  await h.view.render();
+  assert.deepEqual(h.errors, []);
+  assert.match(h.view.contentEl.textContent, /我的文字/);
+  assert.match(h.view.contentEl.textContent, /整理笔记/);
+  assert.match(h.view.contentEl.textContent, /Make a little time/);
+  const data = await h.plugin.collectData();
+  await h.plugin.toggleTask(data.taskQueue.pending[0]);
+  assert.equal(h.sources['每日随笔/2026-08-27.md'], '- [x] 整理笔记\r\n- [x] 已完成\r\n');
+  assert.equal(h.plugin.settings.dailyFolder, '每日随笔');
+});
+
+test('new journal files use stable ISO names after switching language', async () => {
+  const h = await createHarness('zh');
+  assert.equal(h.plugin.settings.dailyFolder, '今日随笔');
+  const restarted = await createHarness('en', h.plugin.persisted);
+  await restarted.plugin.openToday();
+  assert.ok(Object.hasOwn(restarted.sources, '今日随笔/2026-08-27.md'));
+  assert.match(restarted.sources['今日随笔/2026-08-27.md'], /# 2026-08-27/);
+});
