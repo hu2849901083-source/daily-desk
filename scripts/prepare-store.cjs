@@ -10,7 +10,7 @@ const files = [
   'SECURITY.md', 'THIRD_PARTY_NOTICES.md', 'manifest.json', 'versions.json',
   'main.js', 'styles.css', 'package.json', 'package-lock.json', 'esbuild.config.mjs',
 ];
-const folders = ['.github', 'src', 'tests', 'scripts', 'assets/screenshots'];
+const folders = ['.github', 'src', 'tests', 'scripts', 'assets/screenshots', 'assets/support'];
 function copy(relative) {
   const from = path.join(source, relative);
   const to = path.join(target, relative);

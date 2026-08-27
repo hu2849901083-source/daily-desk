@@ -41,3 +41,19 @@ test('README local document and screenshot links resolve', () => {
   assert.match(readme, /## English/);
   assert.match(readme, /## 简体中文/);
 });
+
+test('support images resolve and are documentation-only assets', () => {
+  const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+  for (const name of ['alipay', 'paypal']) {
+    const relative = `assets/support/${name}.jpg`;
+    assert.ok(readme.includes(`src="${relative}"`));
+    assert.ok(readme.includes(`](${relative})`));
+    const image = fs.readFileSync(path.join(root, relative));
+    assert.equal(image[0], 0xff);
+    assert.equal(image[1], 0xd8);
+    assert.ok(image.length > 1000);
+    assert.ok(!fs.readFileSync(path.join(root, 'main.js'), 'utf8').includes(relative));
+  }
+  assert.match(readme, /All plugin features remain free/);
+  assert.match(readme, /赞助完全自愿/);
+});

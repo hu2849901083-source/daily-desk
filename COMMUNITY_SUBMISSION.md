@@ -7,14 +7,14 @@
 | Name / 名称 | Daily Desk |
 | ID | `alex-desk` |
 | Author / 作者 | Alex |
-| Version / 版本 | `1.10.22` |
+| Version / 版本 | `1.10.23` |
 | Minimum Obsidian / 最低版本 | `1.8.7` |
 | Platform / 平台 | Desktop only / 仅桌面端 |
 | Current repository / 当前仓库 | `hu2849901083-source/daily-desk` |
 
-For the dedicated store repository, use `hu2849901083-source/daily-desk` only after it has been created and its release verified. Do not submit both repositories as duplicate plugins.
+The dedicated store repository is `hu2849901083-source/daily-desk`. Verify its latest release before submission. Do not submit both the old and new repositories as duplicate plugins.
 
-专用商店仓库计划使用 `hu2849901083-source/daily-desk`，必须创建并核对其 Release 后再提交，不要把两个仓库作为重复插件分别上架。
+专用商店仓库为 `hu2849901083-source/daily-desk`，核对最新 Release 后再提交，不要把新旧两个仓库作为重复插件分别上架。
 
 ## Description / 简介
 
@@ -41,10 +41,16 @@ Daily Desk 是一个跟随 Obsidian 语言设置的桌面主页，完整支持�
 - Runtime dependencies and translation dictionaries are bundled into `main.js`. / 运行依赖和语言字典已打包进 `main.js`。
 - Review licensing in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). / 请核对第三方许可证声明。
 
+## Voluntary support / 自愿赞助
+
+The README includes optional Alipay and PayPal QR images supplied by the author. All features are free; contributions do not unlock features or affect use. The plugin does not initiate or process payments.
+
+README 提供作者的支付宝及 PayPal 自愿赞助二维码。所有功能免费，赞助不解锁功能，也不影响使用；插件不发起或处理付款。
+
 ## Checklist / 检查清单
 
 - [ ] Public repository and correct default branch / 公开仓库及正确默认分支
-- [ ] Root manifest version `1.10.22`, matching release tag `1.10.22` (no v) / 根目录版本与标签完全相同，不加 v
+- [ ] Root manifest version `1.10.23`, matching release tag `1.10.23` (no v) / 根目录版本与标签完全相同，不加 v
 - [ ] Published release with `main.js`, `manifest.json`, `styles.css` / 已发布且包含三个独立附件
 - [ ] README, LICENSE, bilingual privacy and third-party notices / 说明、许可证、双语隐私及第三方声明齐全
 - [ ] GitHub Issues enabled / 已开启问题反馈

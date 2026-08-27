@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.10.23 — 2026-08-27
+
+### English
+
+- Added a bilingual, voluntary support section at the bottom of the README with Alipay and PayPal QR images supplied by the author.
+- Preserved both original images without cropping or re-encoding; each preview links to its full-size image.
+- Documentation-only update: all plugin features remain free, with no payment integration or changes to runtime behavior.
+
+### 简体中文
+
+- 在 README 底部增加双语自愿赞助区，展示作者提供的支付宝与 PayPal 二维码。
+- 两张原图未经裁剪或重新编码，点击预览可查看原图。
+- 本次为文档更新，插件功能保持免费，不接入支付功能，不改变插件运行行为。
+
 ## 1.10.22 — 2026-08-27
 
 ### English

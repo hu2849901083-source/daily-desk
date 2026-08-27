@@ -111,3 +111,17 @@ Edit `src/` and `styles.css`; the build bundles runtime dependencies and transla
 The project's original code is MIT licensed. Adapted React Bits ElasticMesh code is subject to **MIT + Commons Clause**; OGL is under **Unlicense**. These third-party terms still apply. See [LICENSE](LICENSE) and [Third-party notices](THIRD_PARTY_NOTICES.md).
 
 项目原创代码采用 MIT 许可证；改编的 React Bits ElasticMesh 代码适用 **MIT + Commons Clause**，OGL 适用 **Unlicense**。第三方条款仍然有效，请阅读相关声明。
+
+## Buy me a coffee / 请我喝杯咖啡
+
+If Daily Desk makes your day a little easier, you can support its development with a coffee. **Support is entirely voluntary. All plugin features remain free, and no payment is required or unlocks extra features.** Thank you for using Daily Desk, with or without a contribution.
+
+如果 Daily Desk 让你的记录和整理更轻松，欢迎请我喝杯咖啡，支持后续维护。**赞助完全自愿，全部插件功能仍然免费，不付费也能完整使用，赞助不解锁额外功能。** 无论是否赞助，都谢谢你的使用。
+
+| Alipay / 支付宝 | PayPal |
+| :---: | :---: |
+| [<img src="assets/support/alipay.jpg" alt="Alipay support QR code / 支付宝赞助收款码" width="240">](assets/support/alipay.jpg) | [<img src="assets/support/paypal.jpg" alt="PayPal support QR code / PayPal 赞助二维码" width="240">](assets/support/paypal.jpg) |
+
+Scan with a compatible payment app, or open an image to view it at full size. Verify the recipient and amount before confirming. Payments are handled by the payment provider, not by the plugin.
+
+请使用支持的支付应用扫码，或点击图片查看原图；确认付款前，请核对收款方及金额。付款由支付平台处理，插件不处理付款。

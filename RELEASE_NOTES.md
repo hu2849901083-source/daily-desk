@@ -1,28 +1,24 @@
-# Daily Desk 1.10.22
+# Daily Desk 1.10.23
 
 ## English
 
-- Renamed the public plugin to **Daily Desk**, retaining the `alex-desk` ID and existing user settings.
-- Added automatic language selection using Obsidian's public `getLanguage()` API. Restart after changing Obsidian's language.
-- Fully translated the home screen, settings, tooltips, calendar, task messages, default captions, date labels and numbers into English and Simplified Chinese. Other languages fall back to English.
-- Custom text, note content, task content and paths are preserved. Clear a customizable text field to restore the language-aware default.
-- Added bilingual documentation and regression tests for language switching, settings migration and task writeback.
-- Minimum Obsidian version is now **1.8.7**. Desktop only.
+- Added a bilingual **Buy me a coffee** section at the bottom of the README, with the author's Alipay and PayPal QR images and links to the unmodified originals.
+- Support is entirely voluntary. All plugin features remain free; contributions do not unlock extra features.
+- Documentation-only update: no in-plugin payment integration, no changes to runtime behavior or personal settings. English and Simplified Chinese support from 1.10.22 is retained.
+- Requires **Obsidian 1.8.7 or newer**. Desktop only.
 
 ## 简体中文
 
-- 对外名称更新为 **Daily Desk**，保留 `alex-desk` ID 和已有用户设置。
-- 使用 Obsidian 官方 `getLanguage()` 接口跟随应用语言；切换 Obsidian 语言后重启生效。
-- 主页、设置、提示、日历、待办鼓励语、默认文案、日期和数字完整支持简体中文与英文，其他语言回退英文。
-- 自定义文字、笔记正文、待办原文和路径保持原样；清空自定义文字字段可恢复随语言切换的默认值。
-- 新增中英双语说明，以及语言切换、旧设置迁移和待办回写回归测试。
-- 最低 Obsidian 版本提升至 **1.8.7**，仅支持桌面端。
+- 在 README 底部新增双语“**请我喝杯咖啡**”区域，展示作者的支付宝和 PayPal 二维码，可点击查看未经修改的原图。
+- 赞助完全自愿，全部插件功能保持免费，赞助不解锁额外功能。
+- 本次仅更新文档，不接入插件内支付，不改变运行行为及个人设置；保留 1.10.22 的中英文适配。
+- 需要 **Obsidian 1.8.7 及以上**，仅支持桌面端。
 
 ## Install / 安装
 
 Download the individual `main.js`, `manifest.json`, and `styles.css` assets into `<vault>/.obsidian/plugins/alex-desk/`. Preserve `data.json` when upgrading.
 
-下载三个独立附件放入上述插件目录；升级时保留 `data.json`。如附带 `alex-desk-1.10.22.zip`，也可解压安装。GitHub 自动生成的 Source code 压缩包不是安装包。
+下载三个独立附件放入上述插件目录；升级时保留 `data.json`。GitHub 自动生成的 Source code 压缩包不是安装包。赞助图片仅用于仓库介绍，无需安装进插件目录。
 
 The audio visualizer is optional and off by default. This release does not imply community-directory approval.
 
