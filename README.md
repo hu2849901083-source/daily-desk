@@ -35,7 +35,7 @@ Daily Desk brings daily notes, Markdown tasks, character counts, a writing heatm
 
 ### Language
 
-The interface follows **Obsidian → Settings → General → Language** after restarting Obsidian. Version **1.10.22** fully supports **English and Simplified Chinese**; other languages fall back to English. No online translation is used.
+The interface follows **Obsidian → Settings → General → Language** after restarting Obsidian. Since version **1.10.22**, it supports **English and Simplified Chinese**; other languages fall back to English. No online translation is used.
 
 Built-in greetings, settings, buttons, tooltips, empty states, dates, numbers and default captions switch together. Custom names, titles, note content, image paths and folder paths are never translated. Leave a customizable text field blank to use its language-aware default. Legacy values that exactly match a shipped default are migrated once.
 
@@ -43,9 +43,17 @@ The public plugin name remains **Daily Desk** in every language. Previously know
 
 ### Install
 
-Requires **Obsidian 1.8.7 or newer, desktop only**. Community-directory submission is being prepared; this README does not imply approval.
+Requires **Obsidian 1.8.7 or newer, desktop only**.
 
-Until listed, download the three individual assets from [Releases](https://github.com/hu2849901083-source/daily-desk/releases):
+#### Community directory
+
+Open the [Daily Desk community listing](https://community.obsidian.md/plugins/alex-desk) and select **Add to Obsidian**, then install and enable the plugin in the desktop app. Alternatively, open **Settings → Community plugins → Browse** and search for **Daily Desk**.
+
+The listing's **Scorecard** shows the current automated review results. A public listing and an installation link do not imply that every warning has been cleared or that a separate manual review has concluded.
+
+#### Manual installation (fallback)
+
+If directory installation is unavailable, download the three individual assets from the latest published [Release](https://github.com/hu2849901083-source/daily-desk/releases/latest):
 
 - `main.js`
 - `manifest.json`
@@ -74,7 +82,7 @@ Daily Desk 将每日笔记、Markdown 待办、字数统计、写作热力图和
 
 ### 自动跟随语言
 
-在 **Obsidian → 设置 → 常规 → 语言** 中切换并重启后，插件随之切换。**1.10.22 完整支持简体中文和英文，其他语言回退英文**，不使用在线翻译。
+在 **Obsidian → 设置 → 常规 → 语言** 中切换并重启后，插件随之切换。**自 1.10.22 起支持简体中文和英文，其他语言回退英文**，不使用在线翻译。
 
 预设问候、设置项、按钮、提示、空状态、日期、数字和默认文案一起切换。你填写的称呼、标题、笔记正文、图片路径和文件夹路径保持原样。自定义文字字段留空时使用当前语言的默认文案；旧设置中与历史默认文案完全相同的值会进行一次迁移。
 
@@ -82,9 +90,17 @@ Daily Desk 将每日笔记、Markdown 待办、字数统计、写作热力图和
 
 ### 安装
 
-需要 **Obsidian 1.8.7 及以上，仅支持桌面端**。目前正在准备社区商店提交，本说明不代表已经通过审核。
+需要 **Obsidian 1.8.7 及以上，仅支持桌面端**。
 
-上架前，请在 [Releases](https://github.com/hu2849901083-source/daily-desk/releases) 下载三个独立附件：`main.js`、`manifest.json`、`styles.css`。放入 `<仓库>/.obsidian/plugins/alex-desk/`，重启并启用 **Daily Desk**。升级时保留自己的 `data.json`，不要把 GitHub 自动生成的源码压缩包当成安装包。
+#### 社区商店安装
+
+打开 [Daily Desk 社区商店页面](https://community.obsidian.md/plugins/alex-desk)，点击 **Add to Obsidian**，在桌面应用中安装并启用。也可以进入 **设置 → 第三方插件 → 浏览**，搜索 **Daily Desk**。
+
+商店页面的 **Scorecard** 展示当前自动检查结果。页面公开且提供安装入口，不代表所有警告已消除，也不代表另行申请的人工复审已经结束。
+
+#### 手动安装（备用）
+
+如果商店安装不可用，请在[最新正式版本](https://github.com/hu2849901083-source/daily-desk/releases/latest)下载三个独立附件：`main.js`、`manifest.json`、`styles.css`。放入 `<仓库>/.obsidian/plugins/alex-desk/`，重启并启用 **Daily Desk**。升级时保留自己的 `data.json`，不要把 GitHub 自动生成的源码压缩包当成安装包。
 
 ### 首次设置与隐私
 

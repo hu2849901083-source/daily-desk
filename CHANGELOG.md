@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.10.25 — 2026-08-28
+
+### English
+
+- Replaced outdated pre-submission wording with the public community listing and desktop installation instructions; retained manual installation as a fallback.
+- Clarified that listing availability and automated scorecards are distinct from a separate manual review. Documentation and version metadata only; plugin behavior and settings are unchanged.
+
+### 简体中文
+
+- 将“正在准备上架”的旧说明替换为公开商店链接及桌面端安装步骤，保留手动安装作为备用方式。
+- 区分公开展示、自动检查结果与人工复审；仅更新文档和版本信息，不改变插件功能及个人设置。
+
 ## 1.10.24 — 2026-08-28
 
 ### English

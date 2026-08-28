@@ -1,27 +1,31 @@
-# Daily Desk 1.10.24
+# Daily Desk 1.10.25
 
 ## English
 
-- Fixed a build-verification mismatch caused by platform-specific line endings in the embedded audio-meter script.
-- Added regression tests proving identical bundles for LF, CRLF and CR inputs. GitHub Actions builds and attests the exact three release assets.
-- Removed an overridden duplicate CSS declaration; effective layout, language support, audio features and personal settings are unchanged.
+- Updated the README with the public community listing and desktop installation steps, replacing outdated pre-submission wording.
+- Retained manual installation as a fallback and distinguished listing availability from a separate manual review.
+- Documentation and version metadata only; plugin behavior, language support, audio features and personal settings are unchanged.
 - Voluntary support remains in the README. All plugin features remain free.
 - Requires **Obsidian 1.8.7 or newer**. Desktop only.
 
 ## 简体中文
 
-- 修复内嵌音谱脚本的跨平台换行差异导致发布附件与审核构建结果不一致的问题。
-- 增加 LF、CRLF、CR 换行输入生成相同文件的测试；由 GitHub Actions 构建三个发布附件并生成对应来源证明。
-- 删除一条已被覆盖的重复 CSS 声明，实际布局、语言适配、音谱功能和个人设置保持不变。
+- 更新 README，加入公开商店链接和桌面端安装步骤，替换“正在准备上架”的旧文案。
+- 保留手动安装作为备用方式，区分公开展示与人工复审。
+- 仅更新文档和版本信息，插件功能、语言适配、音谱功能和个人设置保持不变。
 - README 保留自愿赞助区，全部插件功能仍然免费。
 - 需要 **Obsidian 1.8.7 及以上**，仅支持桌面端。
 
 ## Install / 安装
 
-Download the individual `main.js`, `manifest.json`, and `styles.css` assets into `<vault>/.obsidian/plugins/alex-desk/`. Preserve `data.json` when upgrading.
+Open the [Daily Desk community listing](https://community.obsidian.md/plugins/alex-desk) and select **Add to Obsidian**, or search for **Daily Desk** under **Settings → Community plugins → Browse** in the desktop app.
 
-下载三个独立附件放入上述插件目录；升级时保留 `data.json`。GitHub 自动生成的 Source code 压缩包不是安装包。赞助图片仅用于仓库介绍，无需安装进插件目录。
+打开 [Daily Desk 社区商店页面](https://community.obsidian.md/plugins/alex-desk)，点击 **Add to Obsidian**；也可在桌面应用的 **设置 → 第三方插件 → 浏览** 中搜索 **Daily Desk**。
 
-The audio visualizer is optional and off by default. This release does not imply community-directory approval.
+For manual installation, place this release's `main.js`, `manifest.json` and `styles.css` assets in `<vault>/.obsidian/plugins/alex-desk/`. Preserve `data.json` when upgrading. GitHub's Source code ZIP is not an installation package.
 
-音频频谱为默认关闭的可选功能。本次发布不代表已经通过社区商店审核。
+手动安装时，将本版本的三个独立附件放入上述插件目录；升级保留 `data.json`，不要使用 GitHub 自动生成的源码压缩包替代安装附件。
+
+The audio visualizer is optional and off by default. A public listing does not imply that every warning is cleared or that a separate manual review has concluded.
+
+音频频谱为默认关闭的可选功能。页面公开不代表全部警告已消除或另行申请的人工复审已结束。
