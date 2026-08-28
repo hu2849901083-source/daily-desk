@@ -1,4 +1,4 @@
-name: 鍙戝竷绀惧尯鎻掍欢
+name: 发布社区插件
 
 on:
   workflow_dispatch:
@@ -18,17 +18,19 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      - name: 妫€鍑烘簮鐮?        uses: actions/checkout@v4
+      - name: 检出源码
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: 閰嶇疆 Node.js
+      - name: 配置 Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "20"
           cache: npm
-      - name: 瀹夎閿佸畾渚濊禆
+      - name: 安装锁定依赖
         run: npm ci
-      - name: 鏍￠獙鐗堟湰涓庢彁浜?        id: version
+      - name: 校验版本与提交
+        id: version
         env:
           EVENT_NAME: ${{ github.event_name }}
         shell: bash
@@ -36,37 +38,37 @@ jobs:
           version="$(node -p "require('./manifest.json').version")"
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
           if [ "$EVENT_NAME" = "push" ]; then
-            test "${GITHUB_REF#refs/tags/}" = "$version" || { echo "鏍囩涓?manifest 鐗堟湰涓嶄竴鑷?; exit 1; }
+            test "${GITHUB_REF#refs/tags/}" = "$version" || { echo "标签与 manifest 版本不一致"; exit 1; }
           fi
           if git show-ref --verify --quiet "refs/tags/$version"; then
-            test "$(git rev-parse "refs/tags/$version^{commit}")" = "$(git rev-parse HEAD)" || { echo "宸叉湁鏍囩鎸囧悜鍏朵粬鎻愪氦锛屾嫆缁濊鐩?; exit 1; }
+            test "$(git rev-parse "refs/tags/$version^{commit}")" = "$(git rev-parse HEAD)" || { echo "已有标签指向其他提交，拒绝覆盖"; exit 1; }
           fi
           echo "value=$version" >> "$GITHUB_OUTPUT"
-      - name: 鏋勫缓骞舵鏌?
+      - name: 构建并检查
         run: |
           npm run build
           npm run check
-      - name: 淇濆瓨鍙笅杞界殑瀹夎闄勪欢
+      - name: 保存可下载的安装附件
         uses: actions/upload-artifact@v4
         with:
           name: daily-desk-${{ steps.version.outputs.value }}-release
           path: dist/release/
           if-no-files-found: error
-      - name: 鐢熸垚鏋勫缓璇佹槑
+      - name: 生成构建证明
         uses: actions/attest@v4
         with:
           subject-path: |
             dist/release/main.js
             dist/release/manifest.json
             dist/release/styles.css
-      - name: 鍒涘缓鑽夌 Release
+      - name: 创建草稿 Release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_VERSION: ${{ steps.version.outputs.value }}
         shell: bash
         run: |
           if gh release view "$RELEASE_VERSION" >/dev/null 2>&1; then
-            echo "鐗堟湰宸插瓨鍦紝鎷掔粷瑕嗙洊宸叉湁鍙戝竷銆?
+            echo "版本已存在，拒绝覆盖已有发布。"
             exit 1
           fi
           if ! git show-ref --verify --quiet "refs/tags/$RELEASE_VERSION"; then
