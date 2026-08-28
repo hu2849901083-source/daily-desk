@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.10.24 — 2026-08-28
+
+### English
+
+- Fixed non-reproducible bundles caused by Windows/Linux line endings in the embedded audio-meter script.
+- Produce canonical three-file release assets in `dist/release`, with regression tests for LF, CRLF and CR input.
+- Added a manual GitHub Actions release entry point, downloadable build assets and attestations for the exact released files; existing tags/releases are never overwritten.
+- Removed one overridden duplicate CSS `right` declaration without changing the effective layout. Audio and vault features are unchanged.
+
+### 简体中文
+
+- 修复内嵌音谱脚本在 Windows/Linux 换行格式不同导致构建文件不一致的问题。
+- 在 `dist/release` 生成统一格式的三个发布附件，并增加 LF、CRLF、CR 换行构建一致性测试。
+- 发布流程支持网页手动启动，提供可下载构建附件及对应来源证明，不覆盖已有标签或正式版本。
+- 删除一条已被覆盖的重复 `right` 样式声明，不改变实际布局；音谱和笔记库功能保持不变。
+
 ## 1.10.23 — 2026-08-27
 
 ### English

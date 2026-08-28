@@ -1,17 +1,19 @@
-# Daily Desk 1.10.23
+# Daily Desk 1.10.24
 
 ## English
 
-- Added a bilingual **Buy me a coffee** section at the bottom of the README, with the author's Alipay and PayPal QR images and links to the unmodified originals.
-- Support is entirely voluntary. All plugin features remain free; contributions do not unlock extra features.
-- Documentation-only update: no in-plugin payment integration, no changes to runtime behavior or personal settings. English and Simplified Chinese support from 1.10.22 is retained.
+- Fixed a build-verification mismatch caused by platform-specific line endings in the embedded audio-meter script.
+- Added regression tests proving identical bundles for LF, CRLF and CR inputs. GitHub Actions builds and attests the exact three release assets.
+- Removed an overridden duplicate CSS declaration; effective layout, language support, audio features and personal settings are unchanged.
+- Voluntary support remains in the README. All plugin features remain free.
 - Requires **Obsidian 1.8.7 or newer**. Desktop only.
 
 ## 简体中文
 
-- 在 README 底部新增双语“**请我喝杯咖啡**”区域，展示作者的支付宝和 PayPal 二维码，可点击查看未经修改的原图。
-- 赞助完全自愿，全部插件功能保持免费，赞助不解锁额外功能。
-- 本次仅更新文档，不接入插件内支付，不改变运行行为及个人设置；保留 1.10.22 的中英文适配。
+- 修复内嵌音谱脚本的跨平台换行差异导致发布附件与审核构建结果不一致的问题。
+- 增加 LF、CRLF、CR 换行输入生成相同文件的测试；由 GitHub Actions 构建三个发布附件并生成对应来源证明。
+- 删除一条已被覆盖的重复 CSS 声明，实际布局、语言适配、音谱功能和个人设置保持不变。
+- README 保留自愿赞助区，全部插件功能仍然免费。
 - 需要 **Obsidian 1.8.7 及以上**，仅支持桌面端。
 
 ## Install / 安装

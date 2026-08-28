@@ -5,7 +5,7 @@ const source = path.resolve(__dirname, '..');
 const target = process.argv[2] && path.resolve(process.argv[2]);
 if (!target || fs.existsSync(target)) throw new Error('Supply a new, non-existent destination folder. Existing folders are never overwritten.');
 const files = [
-  '.gitignore', 'LICENSE', 'README.md', 'CHANGELOG.md', 'RELEASE_NOTES.md',
+  '.gitignore', '.gitattributes', 'LICENSE', 'README.md', 'CHANGELOG.md', 'RELEASE_NOTES.md',
   'COMMUNITY_SUBMISSION.md', 'CONTRIBUTING.md', 'PRIVACY.md', 'PUBLISHING.md',
   'SECURITY.md', 'THIRD_PARTY_NOTICES.md', 'manifest.json', 'versions.json',
   'main.js', 'styles.css', 'package.json', 'package-lock.json', 'esbuild.config.mjs',
