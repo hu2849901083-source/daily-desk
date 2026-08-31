@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.10.29 — 2026-08-31
+
+### English
+
+- Updated the plugin manifest description to match the improved community-directory summary: capture daily inspiration, manage Markdown tasks, and review writing progress from a customizable local dashboard.
+- Documentation and metadata only; plugin behavior, local data and user settings are unchanged.
+
+### 简体中文
+
+- 更新插件清单简介，使 Obsidian 客户端展示的文案与社区商店新版摘要一致：记录每日灵感、管理 Markdown 待办，并通过可自定义的本地主页面回顾写作进度。
+- 本次仅更新文档与元数据；插件行为、本地数据及用户设置均不改变。
+
 ## 1.10.28 — 2026-08-31
 
 ### English

@@ -1,18 +1,18 @@
-# Daily Desk 1.10.28
+# Daily Desk 1.10.29
 
 ## English
 
-- Added new English light and dark dashboard screenshots at the start of the README preview gallery.
-- Kept all four existing Chinese interface screenshots after the new pair.
-- Documentation and version metadata only; plugin behavior, first-install examples and user settings are unchanged.
+- Updated the plugin manifest description to match the improved community-directory summary: capture daily inspiration, manage Markdown tasks, and review writing progress from a customizable local dashboard.
+- The new summary now appears in the Obsidian desktop community-plugin details after the directory refreshes this release.
+- Documentation and version metadata only; plugin behavior, local data and user settings are unchanged.
 - Voluntary support remains in the README. All plugin features remain free.
 - Requires **Obsidian 1.8.7 or newer**. Desktop only.
 
 ## 简体中文
 
-- 在 README 预览区最前面新增英文浅色与深色主页截图。
-- 原有四张中文界面截图全部保留，并排列在新截图之后。
-- 本次仅更新展示文档和版本信息；插件行为、首次安装示例和用户设置均不改变。
+- 更新插件清单简介，使其与社区商店新版摘要一致：记录每日灵感、管理 Markdown 待办，并通过可自定义的本地主页面回顾写作进度。
+- 社区目录刷新本版本后，Obsidian 桌面端第三方插件详情也会显示新版简介。
+- 本次仅更新文档与版本信息；插件行为、本地数据及用户设置均不改变。
 - README 保留自愿赞助区，全部插件功能仍然免费。
 - 需要 **Obsidian 1.8.7 及以上**，仅支持桌面端。
 

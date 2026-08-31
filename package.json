@@ -1,8 +1,8 @@
 {
   "name": "alex-desk",
-  "version": "1.10.28",
+  "version": "1.10.29",
   "private": true,
-  "description": "Daily Desk - a local daily notes and tasks dashboard",
+  "description": "Capture daily inspiration, manage Markdown tasks, and review writing progress from a customizable local dashboard.",
   "license": "MIT",
   "repository": {
     "type": "git",

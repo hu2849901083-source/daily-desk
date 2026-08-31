@@ -1,9 +1,9 @@
 {
   "id": "alex-desk",
   "name": "Daily Desk",
-  "version": "1.10.28",
+  "version": "1.10.29",
   "minAppVersion": "1.8.7",
-  "description": "Bring daily notes, Markdown tasks, writing statistics, and an activity heatmap into a local home dashboard.",
+  "description": "Capture daily inspiration, manage Markdown tasks, and review writing progress from a customizable local dashboard.",
   "author": "Alex",
   "isDesktopOnly": true
 }
