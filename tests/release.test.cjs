@@ -32,6 +32,17 @@ test('three-file installation loads without sidecar runtime dependencies', () =>
   assert.deepEqual([...new Set(requests)].sort(), ['child_process', 'obsidian']);
 });
 
+test('example banners are valid WebP files embedded in the three-file installation', () => {
+  const bundle = fs.readFileSync(path.join(root, 'main.js'), 'utf8');
+  for (const name of ['rainy-city.webp', 'morning-blossom.webp']) {
+    const image = fs.readFileSync(path.join(root, 'assets', 'examples', name));
+    assert.equal(image.subarray(0, 4).toString(), 'RIFF');
+    assert.equal(image.subarray(8, 12).toString(), 'WEBP');
+    assert.ok(image.length > 1000);
+    assert.ok(bundle.includes(image.toString('base64')), `${name} is not embedded in main.js`);
+  }
+});
+
 test('README local document and screenshot links resolve', () => {
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
   for (const match of readme.matchAll(/\]\(([^)]+)\)/g)) {

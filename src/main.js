@@ -16,6 +16,16 @@ const { spawn } = require("child_process");
 const { createElasticMesh } = require("./elastic-mesh");
 const audioMeterModule = require("./audio-meter.ps1");
 const AUDIO_METER_SCRIPT = audioMeterModule.default || audioMeterModule;
+const EXAMPLE_BANNERS = [
+  {
+    path: "Daily Desk Examples/images/rainy-city.webp",
+    data: require("../assets/examples/rainy-city.webp"),
+  },
+  {
+    path: "Daily Desk Examples/images/morning-blossom.webp",
+    data: require("../assets/examples/morning-blossom.webp"),
+  },
+];
 
 const VIEW_TYPE = "alex-desk-view";
 
@@ -59,6 +69,39 @@ const PALETTES = new Set(["reading", "monochrome", "pink", "ocean"]);
 
 function el(parent, tag, cls = "", text = "") {
   return parent.createEl(tag, { cls, text });
+}
+
+function base64ArrayBuffer(source) {
+  const bytes = Buffer.from(source, "base64");
+  return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+}
+
+function exampleNotes() {
+  const imageInstruction = language() === "zh"
+    ? "在 Daily Desk 设置 → 封面图片中，填写图片相对于仓库根目录的路径。请复制下面的仓库相对路径，不要复制 `C:\\\\...`、`J:\\\\...` 或 `/Users/...` 这类绝对路径。"
+    : "In Daily Desk settings → Cover images, enter the path relative to the vault root. Copy the vault-relative path below, not an absolute path such as `C:\\\\...`, `J:\\\\...`, or `/Users/...`.";
+  if (language() === "zh") {
+    return [
+      {
+        path: "Daily Desk Examples/雨夜城市.md",
+        content: `# 雨夜城市\n\n这是 Daily Desk 自带的第一张示例横幅。\n\n![[Daily Desk Examples/images/rainy-city.webp]]\n\n> [!tip] 如何把图片放进横幅\n> ${imageInstruction}\n>\n> \`Daily Desk Examples/images/rainy-city.webp\`\n\n点击主页横幅右上角的笔记按钮，可以从图片返回这篇来源笔记。\n`,
+      },
+      {
+        path: "Daily Desk Examples/晨光花树.md",
+        content: `# 晨光花树\n\n这是 Daily Desk 自带的第二张示例横幅。你可以在设置中继续添加自己的图片，每行填写一张。\n\n![[Daily Desk Examples/images/morning-blossom.webp]]\n\n> [!tip] 使用仓库相对路径\n> ${imageInstruction}\n>\n> \`Daily Desk Examples/images/morning-blossom.webp\`\n\n删除设置中的示例路径即可将这张图片移出轮播；示例笔记和图片不会随之删除。\n`,
+      },
+    ];
+  }
+  return [
+    {
+      path: "Daily Desk Examples/Rainy City.md",
+      content: `# Rainy City\n\nThis is the first example banner included with Daily Desk.\n\n![[Daily Desk Examples/images/rainy-city.webp]]\n\n> [!tip] Add an image to the banner\n> ${imageInstruction}\n>\n> \`Daily Desk Examples/images/rainy-city.webp\`\n\nUse the note button in the banner's top-right corner to return to this source note.\n`,
+    },
+    {
+      path: "Daily Desk Examples/Morning Blossom.md",
+      content: `# Morning Blossom\n\nThis is the second example banner included with Daily Desk. Add your own images in settings, one path per line.\n\n![[Daily Desk Examples/images/morning-blossom.webp]]\n\n> [!tip] Use a vault-relative path\n> ${imageInstruction}\n>\n> \`Daily Desk Examples/images/morning-blossom.webp\`\n\nRemove the example path from settings to take this image out of the carousel. The example note and image will stay in your vault.\n`,
+    },
+  ];
 }
 
 function gummyArrow(parent) {
@@ -1790,11 +1833,21 @@ class AlexDeskPlugin extends Plugin {
     this.systemAudioNativeSmoothed = 0;
     this.systemAudioNativeUpdatedAt = 0;
     const saved = await this.loadData();
+    const isFirstInstall = saved == null;
     this.settings = Object.assign({}, DEFAULT_SETTINGS, saved);
     // A folder is a persisted path, not UI copy: choose it once, never translate it on restart.
     if (!saved || !Object.hasOwn(saved, "dailyFolder")) this.settings.dailyFolder = language() === "zh" ? "今日随笔" : "Daily Notes";
     if (!this.settings.heroImages && saved?.heroImagePath) this.settings.heroImages = saved.heroImagePath;
-    if (migrateTextSettings(this.settings)) await this.saveSettings();
+    let settingsChanged = migrateTextSettings(this.settings);
+    if (isFirstInstall) {
+      try {
+        await this.installExampleContent();
+        settingsChanged = true;
+      } catch (error) {
+        console.warn("[Daily Desk] Example content could not be created", error);
+      }
+    }
+    if (settingsChanged) await this.saveSettings();
     this.registerView(VIEW_TYPE, (leaf) => new AlexDeskView(leaf, this));
     this.addRibbonIcon("sparkles", t("打开每日专注主页"), () => this.activateView());
     this.addCommand({ id: "open-alex-desk", name: t("打开主页"), callback: () => this.activateView() });
@@ -1812,6 +1865,21 @@ class AlexDeskPlugin extends Plugin {
   }
 
   async saveSettings() { await this.saveData(this.settings); }
+
+  async installExampleContent() {
+    await this.ensureFolder("Daily Desk Examples/images");
+    for (const image of EXAMPLE_BANNERS) {
+      if (!this.app.vault.getAbstractFileByPath(image.path)) {
+        await this.app.vault.createBinary(image.path, base64ArrayBuffer(image.data));
+      }
+    }
+    for (const note of exampleNotes()) {
+      if (!this.app.vault.getAbstractFileByPath(note.path)) await this.app.vault.create(note.path, note.content);
+    }
+    this.settings.heroImages = EXAMPLE_BANNERS.map(({ path }) => path).join("\n");
+    this.settings.carouselEnabled = true;
+    this.settings.exampleContentVersion = 1;
+  }
   refreshViews() { this.views.forEach((view) => view.render()); }
   scheduleRefresh() {
     window.clearTimeout(this.refreshTimer);
@@ -2275,7 +2343,11 @@ class AlexDeskPlugin extends Plugin {
 
   async ensureFolder(folder) {
     const normalized = normalizePath(folder);
-    if (!this.app.vault.getAbstractFileByPath(normalized)) await this.app.vault.createFolder(normalized);
+    let current = "";
+    for (const segment of normalized.split("/").filter(Boolean)) {
+      current = current ? `${current}/${segment}` : segment;
+      if (!this.app.vault.getAbstractFileByPath(current)) await this.app.vault.createFolder(current);
+    }
     return normalized;
   }
 

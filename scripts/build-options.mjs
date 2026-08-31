@@ -19,6 +19,7 @@ export function createBuildOptions(readText = (path) => readFile(path, "utf8")) 
     sourcemap: false,
     minify: false,
     legalComments: "eof",
+    loader: { ".webp": "base64" },
     plugins: [{
       name: "normalize-embedded-text",
       setup(build) {

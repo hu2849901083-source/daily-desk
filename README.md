@@ -16,9 +16,9 @@ English · 简体中文 · Desktop only / 仅桌面端
 | ![Light overview / 浅色总览](assets/screenshots/light.png) | ![Dark overview / 深色总览](assets/screenshots/dark.png) |
 | ![Light details / 浅色功能区](assets/screenshots/light-details.png) | ![Dark details / 深色功能区](assets/screenshots/dark-details.png) |
 
-Screenshots show a customized Chinese interface. Sample notes, avatars and cover photos are not bundled.
+Screenshots show a customized Chinese interface. New installations include two example cover photos and matching notes; the screenshot's avatar and other custom content are not bundled.
 
-截图展示自定义后的中文界面；示例笔记、头像和横幅原图不随插件提供。
+截图展示自定义后的中文界面；首次安装会附带两张示例横幅和对应笔记，截图中的头像及其他自定义内容不随插件提供。
 
 ## English
 
@@ -63,7 +63,7 @@ Put them in `<vault>/.obsidian/plugins/alex-desk/`, restart Obsidian and enable 
 
 ### First setup and privacy
 
-Choose your daily notes folder, avatar and cover paths. Leave task folders blank for the whole vault, or enter multiple folders. The audio visualizer is off by default.
+On first install, Daily Desk creates `Daily Desk Examples/` with two example images and localized source notes, then enables them in the carousel. The notes show the vault-relative paths to copy into **Cover images**; absolute filesystem paths do not work. Choose your daily notes folder and avatar, replace or extend the examples, and leave task folders blank for the whole vault. The audio visualizer is off by default.
 
 All notes, statistics and settings stay local. On Windows, the visualizer starts a hidden PowerShell process to read speaker output levels. Other desktop environments may use a screen/system-audio capture interface; support and permission prompts vary. Audio is processed only in memory, never saved, transcribed or uploaded. See [Privacy](PRIVACY.md) and [Security](SECURITY.md).
 
@@ -104,7 +104,7 @@ Daily Desk 将每日笔记、Markdown 待办、字数统计、写作热力图和
 
 ### 首次设置与隐私
 
-确认每日笔记文件夹、头像和横幅图片路径。待办文件夹留空表示扫描全库，也可填写多个文件夹。音频频谱默认关闭。
+首次安装会在仓库中创建 `Daily Desk Examples/`，其中包含两张示例横幅及与 Obsidian 语言一致的来源笔记，并自动加入轮播。示例笔记提供可复制到“封面图片”的仓库相对路径；系统绝对路径无法显示。确认每日笔记文件夹和头像后，可以替换或继续添加示例图片；待办文件夹留空表示扫描全库。音频频谱默认关闭。
 
 笔记、统计和设置均在本地处理。Windows 频谱通过隐藏 PowerShell 进程读取系统输出峰值；其他桌面环境可能使用屏幕/系统音频采集接口，支持情况和权限提示因环境而异。音频只在内存中分析，不保存、不转写、不上传。详见[隐私说明](PRIVACY.md)和[安全策略](SECURITY.md)。
 

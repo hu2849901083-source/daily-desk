@@ -111,6 +111,30 @@ test('new journal files use stable ISO names after switching language', async ()
   assert.match(restarted.sources['今日随笔/2026-08-27.md'], /# 2026-08-27/);
 });
 
+test('a first install creates localized example notes and two ready-to-use banners', async () => {
+  for (const [code, noteNames, expectedTitle] of [
+    ['en', ['Rainy City.md', 'Morning Blossom.md'], 'Vault overview'],
+    ['zh', ['雨夜城市.md', '晨光花树.md'], '知识概览'],
+  ]) {
+    const h = await createHarness(code, null);
+    assert.equal(h.plugin.settings.dailyFolder, code === 'zh' ? '今日随笔' : 'Daily Notes');
+    assert.equal(h.plugin.settings.heroImages,
+      'Daily Desk Examples/images/rainy-city.webp\nDaily Desk Examples/images/morning-blossom.webp');
+    assert.equal(h.plugin.settings.exampleContentVersion, 1);
+    assert.ok(h.sources['Daily Desk Examples/images/rainy-city.webp'] instanceof ArrayBuffer);
+    assert.ok(h.sources['Daily Desk Examples/images/morning-blossom.webp'] instanceof ArrayBuffer);
+    for (const name of noteNames) {
+      const source = h.sources[`Daily Desk Examples/${name}`];
+      assert.match(source, /Daily Desk Examples\/images\/(rainy-city|morning-blossom)\.webp/);
+      assert.match(source, code === 'zh' ? /相对路径/ : /relative path/i);
+      assert.match(source, code === 'zh' ? /不要复制/ : /not an absolute path/i);
+    }
+    await h.view.render();
+    assert.match(h.view.contentEl.textContent, new RegExp(expectedTitle));
+    assert.equal(h.view.contentEl.querySelectorAll('.ad-hero-slide').length, 2);
+  }
+});
+
 test('vault refresh preserves the page and daily preview scroll positions', async () => {
   const h = await createHarness('en', { dailyFolder: 'Daily Notes' }, {
     'Daily Notes/2026-08-27.md': '# Journal\nA long entry.\n- [ ] Keep the view still',

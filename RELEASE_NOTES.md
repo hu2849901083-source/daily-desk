@@ -1,20 +1,20 @@
-# Daily Desk 1.10.26
+# Daily Desk 1.10.27
 
 ## English
 
-- Preserve the current home-page position when checking or restoring a task in Task pickup.
-- Preserve both the page and daily-note preview positions after QuickAdd or other vault edits refresh the dashboard.
-- Keep the existing page mounted until refreshed data is ready, eliminating the temporary height collapse that caused the jump.
-- Added automated regression tests for both refresh paths; language support, audio features and personal settings are unchanged.
+- New community-directory installations create two built-in example banners: `rainy-city.webp` and `morning-blossom.webp`.
+- Two matching example Markdown notes are created in English or Simplified Chinese according to Obsidian's language at first install.
+- Each note demonstrates the exact vault-relative banner path and explains why an absolute filesystem path must not be used.
+- Existing installations, notes and customized banner paths are not changed.
 - Voluntary support remains in the README. All plugin features remain free.
 - Requires **Obsidian 1.8.7 or newer**. Desktop only.
 
 ## 简体中文
 
-- 在“待办拾取”中勾选或恢复待办时，保持主页当前浏览位置。
-- QuickAdd 或其他笔记修改触发主页刷新后，保持页面及每日记录预览的滚动位置。
-- 新数据准备好之前保留现有页面，避免临时高度塌缩造成跳回初始位置。
-- 增加两类刷新路径的自动回归测试；语言适配、音谱功能和个人设置保持不变。
+- 首次从社区商店安装时，自动创建 `rainy-city.webp` 和 `morning-blossom.webp` 两张内置示例横幅。
+- 根据首次安装时的 Obsidian 语言，创建两篇对应的英文或简体中文 Markdown 示例笔记。
+- 每篇笔记都会展示可直接复制的仓库相对路径，并说明不能使用系统绝对路径。
+- 已有安装、已有笔记和自定义横幅路径不会被改动。
 - README 保留自愿赞助区，全部插件功能仍然免费。
 - 需要 **Obsidian 1.8.7 及以上**，仅支持桌面端。
 

@@ -47,6 +47,7 @@ async function createHarness(code = 'en', saved = {}, notes = {}) {
     }
   }
   const files = Object.keys(notes).map(p => new TFile(p));
+  const folders = new Set();
   const sources = { ...notes };
   const app = {
     vault: {
@@ -56,7 +57,8 @@ async function createHarness(code = 'en', saved = {}, notes = {}) {
       getResourcePath: f => `local:${f.path}`,
       process: async (f, change) => { sources[f.path] = change(sources[f.path]); },
       on: () => ({}),
-      createFolder: async () => {},
+      createFolder: async p => { folders.add(p); },
+      createBinary: async (p, content) => { const f = new TFile(p); files.push(f); sources[p] = content; return f; },
       create: async (p, content) => { const f = new TFile(p); files.push(f); sources[p] = content; return f; },
     },
     metadataCache: { getFileCache: () => ({}), getFirstLinkpathDest: () => null },
@@ -114,7 +116,7 @@ async function createHarness(code = 'en', saved = {}, notes = {}) {
   };
   const context = vm.createContext({
     module: { exports: {} }, document, window: fakeWindow,
-    console: { error: (...args) => errors.push(args), warn: (...args) => errors.push(args) },
+    console: { error: (...args) => errors.push(args), warn: (...args) => errors.push(args) }, Buffer,
     CSS: { supports: () => true }, performance: { now: () => 0 }, Intl,
     getComputedStyle: fakeWindow.getComputedStyle,
     require: name => {
@@ -122,6 +124,7 @@ async function createHarness(code = 'en', saved = {}, notes = {}) {
       if (name === './i18n') return require('../../src/i18n');
       if (name === './elastic-mesh') return { createElasticMesh: async () => () => {} };
       if (name === './audio-meter.ps1') return '';
+      if (name.endsWith('.webp')) return 'UklGRgAAAABXRUJQVlA4';
       if (name === 'child_process') return { spawn() { throw new Error('Audio must remain off in tests'); } };
       throw new Error(`Unexpected dependency: ${name}`);
     },

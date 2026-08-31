@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.10.27 — 2026-08-31
+
+### English
+
+- A first community-directory installation now creates two ready-to-use example banners and two localized source notes directly in the vault.
+- English installations receive English example copy; Simplified Chinese installations receive Chinese example copy. All customizable built-in titles and captions continue to follow Obsidian's language while left at their defaults.
+- Example notes explain the exact vault-relative image paths to use and warn against copying absolute filesystem paths.
+- Existing installations and customized banner paths are left untouched.
+
+### 简体中文
+
+- 首次从社区商店安装时，会在仓库内离线创建两张可直接轮播的示例横幅，以及两篇对应的本地化来源笔记。
+- 英文环境生成英文示例文案，简体中文环境生成中文示例文案；未自定义的内置标题和横幅文案继续跟随 Obsidian 语言。
+- 示例笔记会给出可直接复制的仓库相对路径，并明确提醒不要使用绝对路径。
+- 已安装用户和已有自定义横幅路径不会被改动。
+
 ## 1.10.26 — 2026-08-31
 
 ### English
