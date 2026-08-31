@@ -1,20 +1,18 @@
-# Daily Desk 1.10.27
+# Daily Desk 1.10.28
 
 ## English
 
-- New community-directory installations create two built-in example banners: `rainy-city.webp` and `morning-blossom.webp`.
-- Two matching example Markdown notes are created in English or Simplified Chinese according to Obsidian's language at first install.
-- Each note demonstrates the exact vault-relative banner path and explains why an absolute filesystem path must not be used.
-- Existing installations, notes and customized banner paths are not changed.
+- Added new English light and dark dashboard screenshots at the start of the README preview gallery.
+- Kept all four existing Chinese interface screenshots after the new pair.
+- Documentation and version metadata only; plugin behavior, first-install examples and user settings are unchanged.
 - Voluntary support remains in the README. All plugin features remain free.
 - Requires **Obsidian 1.8.7 or newer**. Desktop only.
 
 ## 简体中文
 
-- 首次从社区商店安装时，自动创建 `rainy-city.webp` 和 `morning-blossom.webp` 两张内置示例横幅。
-- 根据首次安装时的 Obsidian 语言，创建两篇对应的英文或简体中文 Markdown 示例笔记。
-- 每篇笔记都会展示可直接复制的仓库相对路径，并说明不能使用系统绝对路径。
-- 已有安装、已有笔记和自定义横幅路径不会被改动。
+- 在 README 预览区最前面新增英文浅色与深色主页截图。
+- 原有四张中文界面截图全部保留，并排列在新截图之后。
+- 本次仅更新展示文档和版本信息；插件行为、首次安装示例和用户设置均不改变。
 - README 保留自愿赞助区，全部插件功能仍然免费。
 - 需要 **Obsidian 1.8.7 及以上**，仅支持桌面端。
 

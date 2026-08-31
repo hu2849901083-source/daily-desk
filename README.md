@@ -13,12 +13,13 @@ English · 简体中文 · Desktop only / 仅桌面端
 
 | Light / 浅色 | Dark / 深色 |
 | --- | --- |
+| ![English light dashboard / 英文浅色主页](assets/screenshots/english-light.png) | ![English dark dashboard / 英文深色主页](assets/screenshots/english-dark.png) |
 | ![Light overview / 浅色总览](assets/screenshots/light.png) | ![Dark overview / 深色总览](assets/screenshots/dark.png) |
 | ![Light details / 浅色功能区](assets/screenshots/light-details.png) | ![Dark details / 深色功能区](assets/screenshots/dark-details.png) |
 
-Screenshots show a customized Chinese interface. New installations include two example cover photos and matching notes; the screenshot's avatar and other custom content are not bundled.
+Screenshots show customized English and Chinese interfaces. New installations include two example cover photos and matching notes; the screenshots' avatar and other custom content are not bundled.
 
-截图展示自定义后的中文界面；首次安装会附带两张示例横幅和对应笔记，截图中的头像及其他自定义内容不随插件提供。
+截图展示自定义后的英文与中文界面；首次安装会附带两张示例横幅和对应笔记，截图中的头像及其他自定义内容不随插件提供。
 
 ## English
 

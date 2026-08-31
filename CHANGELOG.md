@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.10.28 — 2026-08-31
+
+### English
+
+- Added new English light and dark dashboard screenshots at the start of the README preview gallery.
+- Retained all four existing Chinese interface screenshots after the new pair.
+- Documentation and version metadata only; plugin behavior and user settings are unchanged.
+
+### 简体中文
+
+- 在 README 预览区最前面新增英文浅色与深色主页截图。
+- 原有四张中文界面截图全部保留，并排列在新截图之后。
+- 本次仅更新展示文档和版本信息，不改变插件行为与用户设置。
+
 ## 1.10.27 — 2026-08-31
 
 ### English

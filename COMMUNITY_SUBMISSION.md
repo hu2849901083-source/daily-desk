@@ -7,7 +7,7 @@
 | Name / 名称 | Daily Desk |
 | ID | `alex-desk` |
 | Author / 作者 | Alex |
-| Version / 版本 | `1.10.27` |
+| Version / 版本 | `1.10.28` |
 | Minimum Obsidian / 最低版本 | `1.8.7` |
 | Platform / 平台 | Desktop only / 仅桌面端 |
 | Current repository / 当前仓库 | `hu2849901083-source/daily-desk` |
@@ -50,7 +50,7 @@ README 提供作者的支付宝及 PayPal 自愿赞助二维码。所有功能�
 ## Checklist / 检查清单
 
 - [ ] Public repository and correct default branch / 公开仓库及正确默认分支
-- [ ] Root manifest version `1.10.27`, matching release tag `1.10.27` (no v) / 根目录版本与标签完全相同，不加 v
+- [ ] Root manifest version `1.10.28`, matching release tag `1.10.28` (no v) / 根目录版本与标签完全相同，不加 v
 - [ ] Published release with `main.js`, `manifest.json`, `styles.css` / 已发布且包含三个独立附件
 - [ ] README, LICENSE, bilingual privacy and third-party notices / 说明、许可证、双语隐私及第三方声明齐全
 - [ ] GitHub Issues enabled / 已开启问题反馈
