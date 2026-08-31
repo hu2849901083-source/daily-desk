@@ -3981,8 +3981,40 @@ var AlexDeskView = class extends ItemView {
     this.contentEl.setAttribute("lang", locale());
     this.contentEl.dataset.language = language();
   }
+  captureScrollState() {
+    const root = this.contentEl;
+    const nested = [".ad-markdown-excerpt", ".ad-task-queue-list"].flatMap(
+      (selector) => Array.from(root.querySelectorAll(selector), (node, index) => ({
+        selector,
+        index,
+        top: Number(node.scrollTop) || 0,
+        left: Number(node.scrollLeft) || 0
+      }))
+    );
+    return {
+      top: Number(root.scrollTop) || 0,
+      left: Number(root.scrollLeft) || 0,
+      nested
+    };
+  }
+  restoreScrollState(state) {
+    if (!state) return;
+    const restore = () => {
+      this.contentEl.scrollTop = state.top;
+      this.contentEl.scrollLeft = state.left;
+      state.nested.forEach(({ selector, index, top, left }) => {
+        const node = this.contentEl.querySelectorAll(selector)[index];
+        if (!node) return;
+        node.scrollTop = top;
+        node.scrollLeft = left;
+      });
+    };
+    restore();
+    window.requestAnimationFrame(() => window.requestAnimationFrame(restore));
+  }
   async render() {
     const id = ++this.renderId;
+    const scrollState = this.captureScrollState();
     window.clearInterval(this.carouselTimer);
     window.cancelAnimationFrame(this.optionWheelFrame);
     window.clearTimeout(this.optionWheelTimer);
@@ -4002,15 +4034,24 @@ var AlexDeskView = class extends ItemView {
     this.spectrumLastSoundAt = performance.now();
     this.applyAppearance();
     const root = this.contentEl;
-    root.empty();
-    el(root, "div", "ad-loading", t("\u6B63\u5728\u6574\u7406\u4ECA\u5929\u7684\u684C\u9762\u2026"));
+    const hasRenderedPage = Boolean(root.querySelector(".ad-page"));
+    if (!hasRenderedPage) {
+      root.empty();
+      el(root, "div", "ad-loading", t("\u6B63\u5728\u6574\u7406\u4ECA\u5929\u7684\u684C\u9762\u2026"));
+    }
     try {
       const data = await this.plugin.collectData();
       if (id !== this.renderId) return;
       root.empty();
       this.renderPage(root, data);
+      this.restoreScrollState(scrollState);
     } catch (error) {
       console.error("[Daily Desk]", error);
+      if (hasRenderedPage) {
+        this.restoreScrollState(scrollState);
+        new Notice(t("\u684C\u9762\u6682\u65F6\u6CA1\u6709\u51C6\u5907\u597D"));
+        return;
+      }
       root.empty();
       const card = el(root, "div", "ad-error");
       el(card, "strong", "", t("\u684C\u9762\u6682\u65F6\u6CA1\u6709\u51C6\u5907\u597D"));

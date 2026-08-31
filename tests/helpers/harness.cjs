@@ -33,7 +33,7 @@ async function createHarness(code = 'en', saved = {}, notes = {}) {
     innerWidth: 1400, innerHeight: 1000,
     moment: (...args) => moment(...(args.length ? args : [new Date(2026, 7, 27, 9)])),
     clearInterval() {}, clearTimeout() {}, cancelAnimationFrame() {},
-    setInterval: () => 1, setTimeout: () => 1, requestAnimationFrame: () => 1,
+    setInterval: () => 1, setTimeout: () => 1, requestAnimationFrame: callback => { callback(); return 1; },
     matchMedia: () => ({ matches: true }),
     getComputedStyle: () => ({ getPropertyValue: () => '#789abc' }),
   };

@@ -110,3 +110,36 @@ test('new journal files use stable ISO names after switching language', async ()
   assert.ok(Object.hasOwn(restarted.sources, '今日随笔/2026-08-27.md'));
   assert.match(restarted.sources['今日随笔/2026-08-27.md'], /# 2026-08-27/);
 });
+
+test('vault refresh preserves the page and daily preview scroll positions', async () => {
+  const h = await createHarness('en', { dailyFolder: 'Daily Notes' }, {
+    'Daily Notes/2026-08-27.md': '# Journal\nA long entry.\n- [ ] Keep the view still',
+  });
+  await h.view.render();
+  h.view.contentEl.scrollTop = 640;
+  h.view.contentEl.scrollLeft = 7;
+  const preview = h.view.contentEl.querySelector('.ad-markdown-excerpt');
+  preview.scrollTop = 86;
+  await h.view.render();
+  assert.equal(h.view.contentEl.scrollTop, 640);
+  assert.equal(h.view.contentEl.scrollLeft, 7);
+  assert.equal(h.view.contentEl.querySelector('.ad-markdown-excerpt').scrollTop, 86);
+});
+
+test('checking a task preserves the page and task-list scroll positions', async () => {
+  const h = await createHarness('en', { dailyFolder: 'Daily Notes' }, {
+    'Daily Notes/2026-08-27.md': '- [ ] Keep the view still\n- [ ] Another task',
+  });
+  await h.view.render();
+  h.view.contentEl.scrollTop = 720;
+  const taskList = h.view.contentEl.querySelector('.ad-task-queue-list');
+  taskList.scrollTop = 44;
+  let refreshed;
+  const originalRender = h.view.render.bind(h.view);
+  h.view.render = () => (refreshed = originalRender());
+  const data = await h.plugin.collectData();
+  await h.plugin.toggleTask(data.taskQueue.pending[0]);
+  await refreshed;
+  assert.equal(h.view.contentEl.scrollTop, 720);
+  assert.equal(h.view.contentEl.querySelector('.ad-task-queue-list').scrollTop, 44);
+});

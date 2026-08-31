@@ -218,8 +218,43 @@ class AlexDeskView extends ItemView {
     this.contentEl.dataset.language = language();
   }
 
+  captureScrollState() {
+    const root = this.contentEl;
+    const nested = [".ad-markdown-excerpt", ".ad-task-queue-list"].flatMap((selector) =>
+      Array.from(root.querySelectorAll(selector), (node, index) => ({
+        selector,
+        index,
+        top: Number(node.scrollTop) || 0,
+        left: Number(node.scrollLeft) || 0,
+      }))
+    );
+    return {
+      top: Number(root.scrollTop) || 0,
+      left: Number(root.scrollLeft) || 0,
+      nested,
+    };
+  }
+
+  restoreScrollState(state) {
+    if (!state) return;
+    const restore = () => {
+      this.contentEl.scrollTop = state.top;
+      this.contentEl.scrollLeft = state.left;
+      state.nested.forEach(({ selector, index, top, left }) => {
+        const node = this.contentEl.querySelectorAll(selector)[index];
+        if (!node) return;
+        node.scrollTop = top;
+        node.scrollLeft = left;
+      });
+    };
+    // Restore immediately, then once more after Markdown/image layout settles.
+    restore();
+    window.requestAnimationFrame(() => window.requestAnimationFrame(restore));
+  }
+
   async render() {
     const id = ++this.renderId;
+    const scrollState = this.captureScrollState();
     window.clearInterval(this.carouselTimer);
     window.cancelAnimationFrame(this.optionWheelFrame);
     window.clearTimeout(this.optionWheelTimer);
@@ -239,16 +274,27 @@ class AlexDeskView extends ItemView {
     this.spectrumLastSoundAt = performance.now();
     this.applyAppearance();
     const root = this.contentEl;
-    root.empty();
-    el(root, "div", "ad-loading", t("正在整理今天的桌面…"));
+    const hasRenderedPage = Boolean(root.querySelector(".ad-page"));
+    // Keeping the current page mounted prevents the scroll range from
+    // collapsing while a vault change (for example QuickAdd) is collected.
+    if (!hasRenderedPage) {
+      root.empty();
+      el(root, "div", "ad-loading", t("正在整理今天的桌面…"));
+    }
 
     try {
       const data = await this.plugin.collectData();
       if (id !== this.renderId) return;
       root.empty();
       this.renderPage(root, data);
+      this.restoreScrollState(scrollState);
     } catch (error) {
       console.error("[Daily Desk]", error);
+      if (hasRenderedPage) {
+        this.restoreScrollState(scrollState);
+        new Notice(t("桌面暂时没有准备好"));
+        return;
+      }
       root.empty();
       const card = el(root, "div", "ad-error");
       el(card, "strong", "", t("桌面暂时没有准备好"));

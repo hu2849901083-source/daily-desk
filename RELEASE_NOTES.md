@@ -1,18 +1,20 @@
-# Daily Desk 1.10.25
+# Daily Desk 1.10.26
 
 ## English
 
-- Updated the README with the public community listing and desktop installation steps, replacing outdated pre-submission wording.
-- Retained manual installation as a fallback and distinguished listing availability from a separate manual review.
-- Documentation and version metadata only; plugin behavior, language support, audio features and personal settings are unchanged.
+- Preserve the current home-page position when checking or restoring a task in Task pickup.
+- Preserve both the page and daily-note preview positions after QuickAdd or other vault edits refresh the dashboard.
+- Keep the existing page mounted until refreshed data is ready, eliminating the temporary height collapse that caused the jump.
+- Added automated regression tests for both refresh paths; language support, audio features and personal settings are unchanged.
 - Voluntary support remains in the README. All plugin features remain free.
 - Requires **Obsidian 1.8.7 or newer**. Desktop only.
 
 ## 简体中文
 
-- 更新 README，加入公开商店链接和桌面端安装步骤，替换“正在准备上架”的旧文案。
-- 保留手动安装作为备用方式，区分公开展示与人工复审。
-- 仅更新文档和版本信息，插件功能、语言适配、音谱功能和个人设置保持不变。
+- 在“待办拾取”中勾选或恢复待办时，保持主页当前浏览位置。
+- QuickAdd 或其他笔记修改触发主页刷新后，保持页面及每日记录预览的滚动位置。
+- 新数据准备好之前保留现有页面，避免临时高度塌缩造成跳回初始位置。
+- 增加两类刷新路径的自动回归测试；语言适配、音谱功能和个人设置保持不变。
 - README 保留自愿赞助区，全部插件功能仍然免费。
 - 需要 **Obsidian 1.8.7 及以上**，仅支持桌面端。
 

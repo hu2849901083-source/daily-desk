@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.10.26 — 2026-08-31
+
+### English
+
+- Preserve the home-page, daily-note preview and task-list scroll positions when notes refresh.
+- Keep the existing dashboard mounted while QuickAdd or task changes are collected, preventing the scroll range from collapsing and jumping to the initial position.
+- Added regression tests for both QuickAdd-style vault refreshes and inline task completion.
+
+### 简体中文
+
+- 笔记刷新时保持主页、每日记录预览和待办列表的滚动位置。
+- QuickAdd 输入完成或待办勾选后，在新数据准备期间保留现有主页，避免滚动范围瞬间收缩而跳回初始位置。
+- 增加笔记库刷新与主页直接勾选待办的滚动回归测试。
+
 ## 1.10.25 — 2026-08-28
 
 ### English
