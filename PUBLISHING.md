@@ -10,8 +10,8 @@
 6. Push a tag that exactly matches the manifest version, **without a v prefix**:
 
 ~~~bash
-git tag 1.10.29
-git push origin 1.10.29
+git tag 1.10.33
+git push origin 1.10.33
 ~~~
 
 The included workflow installs locked dependencies, builds, runs tests, produces build attestations and creates a draft release from `dist/release/`. Verify its three individual assets, then publish the draft. Never replace them with files from an older local build. The workflow does not submit the plugin to the store.
@@ -30,7 +30,7 @@ For the separate store repository, copy the clean source into `daily-desk`, upda
 3. 每次修改都提升版本，同步更新上述清单、包信息、版本映射、更新记录和发布说明。
 4. 执行 `npm ci`、`npm run build`、`npm run check`。使用干净仓库仅安装三个运行文件，测试中英切换重启、自定义文案保留、明暗主题、待办回写和音频清理。
 5. 提交源码、构建文件、文档和确认公开的截图。不提交个人 `data.json`、笔记、私人图片原图、依赖目录或打包目录。
-6. 推送与清单版本完全一致的标签，例如上面的 `1.10.29`，**不加 v**。自动流程从 `dist/release/` 生成构建证明和发布草稿；确认三个独立附件齐全后再发布，不要用旧的本地附件替换。这个流程不会自动提交商店审核。
+6. 推送与清单版本完全一致的标签，例如上面的 `1.10.33`，**不加 v**。自动流程从 `dist/release/` 生成构建证明和发布草稿；确认三个独立附件齐全后再发布，不要用旧的本地附件替换。这个流程不会自动提交商店审核。
 7. 首次上架时登录 [community.obsidian.md](https://community.obsidian.md)，绑定 GitHub 账户，按当时的表单添加核对后的仓库。参照[官方提交说明](https://docs.obsidian.md/plugins/releasing/submit-plugin)与本项目的[上架资料](COMMUNITY_SUBMISSION.md)。
 8. 收到审核反馈后发布新的补丁版本，不覆盖已发布版本。后续更新保持同一个 ID 和仓库。
 

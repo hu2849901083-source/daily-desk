@@ -1,18 +1,22 @@
-# Daily Desk 1.10.29
+# Daily Desk 1.10.33
 
 ## English
 
-- Updated the plugin manifest description to match the improved community-directory summary: capture daily inspiration, manage Markdown tasks, and review writing progress from a customizable local dashboard.
-- The new summary now appears in the Obsidian desktop community-plugin details after the directory refreshes this release.
-- Documentation and version metadata only; plugin behavior, local data and user settings are unchanged.
+- The calendar popover now remains fully visible in custom-width and custom-height Daily Desk panes.
+- It repositions around the date button and scales proportionally within a 12px safe area when space is limited.
+- Added a subtle floating hover lift without restoring the full-screen blur or overlay.
+- Retains the corrected task feedback milestone mapping and compact task layout from the previous updates.
+- Existing notes, task data and personal settings are unchanged.
 - Voluntary support remains in the README. All plugin features remain free.
 - Requires **Obsidian 1.8.7 or newer**. Desktop only.
 
 ## 简体中文
 
-- 更新插件清单简介，使其与社区商店新版摘要一致：记录每日灵感、管理 Markdown 待办，并通过可自定义的本地主页面回顾写作进度。
-- 社区目录刷新本版本后，Obsidian 桌面端第三方插件详情也会显示新版简介。
-- 本次仅更新文档与版本信息；插件行为、本地数据及用户设置均不改变。
+- 日历浮层现在可以在自定义宽度与高度的 Daily Desk 窗格中完整显示。
+- 空间不足时会围绕日期按钮自动换位，并在 12px 安全边距内保持比例缩小。
+- 新增轻微悬浮抬升反馈，同时仍然不使用全屏模糊或遮罩。
+- 保留此前更新中的任务反馈节点修复与紧凑待办布局。
+- 已有笔记、待办数据与个人设置保持不变。
 - README 保留自愿赞助区，全部插件功能仍然免费。
 - 需要 **Obsidian 1.8.7 及以上**，仅支持桌面端。
 

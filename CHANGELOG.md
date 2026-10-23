@@ -1,5 +1,67 @@
 # Changelog
 
+## 1.10.33 — 2026-10-23
+
+### English
+
+- Prevented the calendar popover from being clipped by the daily-note card or custom-height panes.
+- The calendar now measures the visible Daily Desk view, stays within a 12px safe area, flips around the date button when possible, and scales proportionally when the available width or height is smaller than its natural size.
+- Repositions on view scrolling, window resizing and pane resizing without adding a full-screen overlay or background blur.
+- Added a restrained floating hover lift and a constrained 260×220 view regression test.
+
+### 简体中文
+
+- 修复日历浮层被每日记录卡或自定义高度窗格切掉下边缘的问题。
+- 日历现在会测量 Daily Desk 可见区域，始终保留 12px 安全边距；空间允许时会在日期按钮上下自动换位，可用宽度或高度不足时保持比例整体缩小。
+- 页面滚动、窗口尺寸变化或分栏宽高变化时会重新定位，同时不增加全屏遮罩或背景模糊。
+- 增加克制的悬浮抬升反馈，以及 260×220 受限视图的回归测试。
+
+## 1.10.32 — 2026-10-23
+
+### English
+
+- Fixed the task feedback highlight staying on the penultimate icon throughout the 75%–99% range.
+- The active icon now selects the nearest of the five visible percentage milestones, so its horizontal position follows overall completion more closely; for example, 96% selects the rightmost icon.
+- Added a 24-of-25 tasks regression test for the 96% state.
+
+### 简体中文
+
+- 修复任务完成率在 75%–99% 之间时，高亮提示始终停留在倒数第二个图标的问题。
+- 高亮图标现在按五个可见百分比节点中距离最近的位置计算，使左右位置更贴合整体完成率；例如 96% 会高亮最右侧图标。
+- 增加 25 项任务完成 24 项、完成率为 96% 的回归测试。
+
+## 1.10.31 — 2026-10-23
+
+### English
+
+- Vertically centered the percentage circle and the progress/feedback tracks inside the compact task capsule.
+- Reduced the percentage hover response to a subtle lighting change without upward movement or scaling.
+- Balanced the spacing above and below the pending/recently completed filter buttons.
+- Extended the task-layout regression test to cover alignment, hover behavior and filter spacing.
+
+### 简体中文
+
+- 让百分比圆圈、进度条与反馈轨道在紧凑胶囊内保持上下居中。
+- 百分比悬停改为轻微明暗反馈，不再上移或放大，避免视觉中心漂移。
+- 统一“待完成／最近完成”筛选按钮的上下间距。
+- 扩展待办布局回归测试，覆盖居中、悬停与筛选区间距。
+
+## 1.10.30 — 2026-10-23
+
+### English
+
+- Removed the “Related today” block from the daily-note area and stopped collecting its unused link data.
+- Reduced the task progress console to a compact capsule, leaving more vertical room for pending tasks while preserving progress and encouragement feedback.
+- Replaced the full-screen blurred calendar overlay with a compact calendar popover anchored inside the life-progress card.
+- Added regression coverage for the removed related block, compact task progress styling, and in-card calendar placement.
+
+### 简体中文
+
+- 移除每日记录区域下方的“今日关联”功能块，并停止收集已不再使用的关联链接数据。
+- 将待办进度控制台压缩为更轻巧的胶囊样式，为下方待办列表释放更多纵向空间，同时保留进度与鼓励反馈。
+- 将全屏模糊日历遮罩改为人生进度卡内部的局部日历浮层，不再遮挡整页。
+- 增加“今日关联”移除、进度胶囊尺寸与卡内日历定位的回归测试。
+
 ## 1.10.29 — 2026-08-31
 
 ### English

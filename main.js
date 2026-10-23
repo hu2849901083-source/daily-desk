@@ -4031,6 +4031,8 @@ var AlexDeskView = class extends ItemView {
     this.lifeWheelTimer = 0;
     this.calendarLayer = null;
     this.calendarOutsideHandler = null;
+    this.calendarViewportHandler = null;
+    this.calendarResizeObserver = null;
     this.spectrumFrame = 0;
     this.spectrumLastSoundAt = 0;
     this.heroMeshCleanup = null;
@@ -4060,6 +4062,13 @@ var AlexDeskView = class extends ItemView {
     window.clearTimeout(this.lifeWheelTimer);
     if (this.calendarOutsideHandler) document.removeEventListener("pointerdown", this.calendarOutsideHandler, true);
     this.calendarOutsideHandler = null;
+    if (this.calendarViewportHandler) {
+      window.removeEventListener?.("resize", this.calendarViewportHandler);
+      this.contentEl.removeEventListener("scroll", this.calendarViewportHandler);
+    }
+    this.calendarViewportHandler = null;
+    this.calendarResizeObserver?.disconnect();
+    this.calendarResizeObserver = null;
     this.calendarLayer?.remove();
     this.calendarLayer = null;
     this.heroMeshToken += 1;
@@ -4124,6 +4133,13 @@ var AlexDeskView = class extends ItemView {
     window.clearTimeout(this.lifeWheelTimer);
     if (this.calendarOutsideHandler) document.removeEventListener("pointerdown", this.calendarOutsideHandler, true);
     this.calendarOutsideHandler = null;
+    if (this.calendarViewportHandler) {
+      window.removeEventListener?.("resize", this.calendarViewportHandler);
+      this.contentEl.removeEventListener("scroll", this.calendarViewportHandler);
+    }
+    this.calendarViewportHandler = null;
+    this.calendarResizeObserver?.disconnect();
+    this.calendarResizeObserver = null;
     this.calendarLayer?.remove();
     this.calendarLayer = null;
     this.heroMeshToken += 1;
@@ -4520,20 +4536,6 @@ var AlexDeskView = class extends ItemView {
       if (event.key === "Enter" || event.key === " ") this.plugin.openFile(data.todayFile);
     });
     this.renderLifeProgress(body, data.lifeProgress);
-    if (data.todayRelated.length) {
-      const relatedArea = el(body, "div", "ad-related-section");
-      const relatedHead = el(relatedArea, "div", "ad-subsection-title");
-      el(relatedHead, "span", "", t("\u4ECA\u65E5\u5173\u8054"));
-      el(relatedHead, "i");
-      const related = el(relatedArea, "div", "ad-related-list");
-      data.todayRelated.slice(0, 4).forEach((file) => {
-        const button = el(related, "button", "ad-related-item");
-        const icon = el(button, "i");
-        setIcon(icon, "link-2");
-        el(button, "span", "", file.basename);
-        button.addEventListener("click", () => this.plugin.openFile(file));
-      });
-    }
   }
   renderLifeProgress(parent, data) {
     const section = el(parent, "section", `ad-life-progress glass-surface ${data.hasBirthDate ? "" : "is-unset"}`);
@@ -4791,6 +4793,44 @@ var AlexDeskView = class extends ItemView {
     const todayMoment = window.moment().startOf("day");
     const minimumMoment = todayMoment.clone().subtract(data.maxOffset, "days");
     let pickerMoment = todayMoment.clone();
+    const positionCalendar = () => {
+      if (!calendarLayer.hasClass("is-open")) return;
+      const viewRect = this.contentEl.getBoundingClientRect();
+      const viewportWidth = Number(window.innerWidth) || document.documentElement.clientWidth || viewRect.right;
+      const viewportHeight = Number(window.innerHeight) || document.documentElement.clientHeight || viewRect.bottom;
+      const margin = 12;
+      const gap = 8;
+      const safeLeft = Math.max(margin, viewRect.left + margin);
+      const safeTop = Math.max(margin, viewRect.top + margin);
+      const safeRight = Math.min(viewportWidth - margin, viewRect.right - margin);
+      const safeBottom = Math.min(viewportHeight - margin, viewRect.bottom - margin);
+      const availableWidth = Math.max(1, safeRight - safeLeft);
+      const availableHeight = Math.max(1, safeBottom - safeTop);
+      const calendarWidth = calendar.offsetWidth || 300;
+      const calendarHeight = calendar.offsetHeight || calendar.scrollHeight || 320;
+      const scale5 = Math.min(1, availableWidth / calendarWidth, availableHeight / calendarHeight);
+      const scaledWidth = calendarWidth * scale5;
+      const scaledHeight = calendarHeight * scale5;
+      const triggerRect = calendarJumpButton.getBoundingClientRect();
+      let left = triggerRect.right - scaledWidth;
+      let top = triggerRect.bottom + gap;
+      if (top + scaledHeight > safeBottom) {
+        const above = triggerRect.top - gap - scaledHeight;
+        top = above >= safeTop ? above : safeTop + Math.max(0, (availableHeight - scaledHeight) / 2);
+      }
+      left = Math.max(safeLeft, Math.min(left, safeRight - scaledWidth));
+      top = Math.max(safeTop, Math.min(top, safeBottom - scaledHeight));
+      calendarLayer.style.left = `${Math.round(left)}px`;
+      calendarLayer.style.top = `${Math.round(top)}px`;
+      calendarLayer.style.setProperty("--ad-calendar-scale", String(scale5));
+    };
+    this.calendarViewportHandler = positionCalendar;
+    window.addEventListener?.("resize", positionCalendar, { passive: true });
+    this.contentEl.addEventListener("scroll", positionCalendar, { passive: true });
+    if (typeof ResizeObserver === "function") {
+      this.calendarResizeObserver = new ResizeObserver(positionCalendar);
+      this.calendarResizeObserver.observe(this.contentEl);
+    }
     const closeCalendar = () => {
       calendarLayer.removeClass("is-open");
       calendar.removeClass("is-open");
@@ -4865,6 +4905,7 @@ var AlexDeskView = class extends ItemView {
         if (pickerMoment.isBefore(minimumMoment, "day")) pickerMoment = minimumMoment.clone();
         renderCalendar();
       });
+      window.requestAnimationFrame(positionCalendar);
     };
     dateTrigger.addEventListener("click", (event) => {
       event.stopPropagation();
@@ -4879,6 +4920,7 @@ var AlexDeskView = class extends ItemView {
       calendar.setAttribute("aria-hidden", "false");
       dateTrigger.setAttribute("aria-expanded", "true");
       calendarJumpButton.setAttribute("aria-expanded", "true");
+      window.requestAnimationFrame(positionCalendar);
       this.calendarOutsideHandler = (outsideEvent) => {
         if (calendar.contains(outsideEvent.target) || dateTrigger.contains(outsideEvent.target) || calendarJumpButton.contains(outsideEvent.target)) return;
         closeCalendar();
@@ -5030,7 +5072,7 @@ var AlexDeskView = class extends ItemView {
     const currentStage = !total || completedRatio === 0 ? 0 : completedRatio < 25 ? 1 : completedRatio < 50 ? 2 : completedRatio < 75 ? 3 : completedRatio < 100 ? 4 : 5;
     const encouragementPill = el(overview, "div", `ad-task-encouragement stage-${currentStage}`);
     const reactionOptions = [["\u{1F642}", t("\u5148\u5B8C\u6210\u6700\u5C0F\u7684\u4E00\u4EF6")], ["\u{1F44D}", t("\u5DF2\u7ECF\u5F00\u59CB\uFF0C\u5F88\u597D")], ["\u{1F44F}\u{1F3FB}", t("\u8282\u594F\u6B63\u5728\u5F62\u6210")], ["\u2728", t("\u5DF2\u7ECF\u8D70\u8FC7\u4E00\u534A")], ["\u{1F389}", t("\u6F02\u4EAE\u6536\u5C3E")]];
-    const activeReaction = [0, 1, 2, 3, 3, 4][currentStage];
+    const activeReaction = Math.round(completedRatio / 100 * (reactionOptions.length - 1));
     const reactionRail = el(encouragementPill, "div", "ad-task-reactions");
     reactionOptions.forEach(([emoji, label], index) => {
       const displayLabel = index === activeReaction ? encouragement : label;
@@ -5801,17 +5843,6 @@ var AlexDeskPlugin = class extends Plugin {
       (best, day) => day.characters > best.characters ? day : best,
       { characters: 0, label: t("\u6682\u65E0\u8BB0\u5F55"), preview: "", dailyFile: null }
     );
-    const todayCache = todayFile ? this.app.metadataCache.getFileCache(todayFile) : null;
-    const linkCandidates = [...todayCache?.links || [], ...todayCache?.embeds || []];
-    const todayRelated = [];
-    const seenRelated = /* @__PURE__ */ new Set();
-    linkCandidates.forEach((link) => {
-      const target = this.app.metadataCache.getFirstLinkpathDest(link.link, todayFile?.path || "");
-      if (target instanceof TFile && target.extension === "md" && target.path !== todayFile?.path && !seenRelated.has(target.path)) {
-        seenRelated.add(target.path);
-        todayRelated.push(target);
-      }
-    });
     const sourceItem = (entry, meta) => ({
       file: entry.file,
       label: entry.file.basename,
@@ -5892,7 +5923,6 @@ var AlexDeskPlugin = class extends Plugin {
       todayFile,
       todayMarkdown: todaySource,
       todayCharacters,
-      todayRelated,
       lifeProgress,
       totalNotes: allFiles.length,
       totalCharacters,

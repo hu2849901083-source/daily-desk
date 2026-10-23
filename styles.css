@@ -1132,40 +1132,6 @@
   font-weight: 620;
 }
 .ad-subsection-title i { flex: 1; height: 1px; background: var(--ad-line); }
-.ad-related-list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-.ad-related-section {
-  min-height: 0;
-  overflow: hidden;
-  padding: 12px 14px;
-  border: 1px solid var(--ad-line);
-  border-radius: 16px;
-  background: rgba(127, 127, 127, .035);
-}
-.ad-related-section .ad-subsection-title { margin: 0 0 8px; }
-.ad-related-item {
-  min-width: 0;
-  min-height: 44px;
-  display: grid;
-  grid-template-columns: 18px minmax(0, 1fr);
-  align-items: center;
-  gap: 9px;
-  padding: 9px 11px;
-  border: 1px solid var(--ad-line);
-  border-radius: 12px;
-  background: var(--ad-soft);
-  color: var(--ad-text);
-  text-align: left;
-  cursor: pointer;
-}
-.ad-related-item i { display: grid; place-items: center; color: var(--ad-accent); }
-.ad-related-item svg { width: 14px; }
-.ad-related-item span { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
-.ad-related-list p { grid-column: 1 / -1; margin: 2px 0 0; color: var(--ad-sub); font-size: 12px; }
-
 .ad-heatmap-range {
   min-width: 82px;
   min-height: 34px;
@@ -1440,20 +1406,21 @@
 .ad-task-queue-count { color: var(--ad-muted); font-size: 9px; font-weight: 520; }
 .ad-task-overview {
   position: relative;
-  flex: 0 0 77px;
-  min-height: 77px;
+  flex: 0 0 56px;
+  min-height: 56px;
   box-sizing: border-box;
   display: grid;
-  grid-template-columns: 74px minmax(120px, 1fr) auto;
-  grid-template-rows: 26px 15px;
+  grid-template-columns: 56px minmax(100px, 1fr);
+  grid-template-rows: 16px 13px;
   align-items: center;
-  column-gap: 12px;
-  row-gap: 7px;
+  align-content: center;
+  column-gap: 9px;
+  row-gap: 5px;
   overflow: hidden;
-  margin-bottom: 10px;
-  padding: 10px 12px;
+  margin-bottom: 8px;
+  padding: 6px 10px;
   border: 0;
-  border-radius: 16px;
+  border-radius: 999px;
   background:
     linear-gradient(137deg, color-mix(in srgb, var(--ad-soft) 78%, transparent), color-mix(in srgb, var(--ad-card) 55%, transparent));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .15), 0 8px 22px rgba(12, 10, 10, .035);
@@ -1493,13 +1460,13 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  width: 70px;
-  height: 55px;
-  min-height: 55px;
-  padding: 6px;
+  gap: 1px;
+  width: 52px;
+  height: 42px;
+  min-height: 42px;
+  padding: 4px;
   border: 0;
-  border-radius: 15px;
+  border-radius: 999px;
   background:
     radial-gradient(circle at 34% 25%, rgba(255, 255, 255, .22), transparent 38%),
     color-mix(in srgb, var(--ad-glass-strong) 76%, transparent);
@@ -1511,9 +1478,9 @@
 .ad-task-overview > span::before {
   content: "";
   position: absolute;
-  inset: -7px;
+  inset: -5px;
   z-index: -1;
-  border-radius: 20px;
+  border-radius: 999px;
   background: radial-gradient(circle, color-mix(in srgb, var(--ad-accent) 20%, transparent), transparent 68%);
   filter: blur(7px);
   opacity: 0;
@@ -1522,27 +1489,27 @@
   pointer-events: none;
 }
 .ad-task-overview > span:hover {
-  transform: translateY(-3px) scale(1.055);
+  transform: none;
   background:
-    radial-gradient(circle at 34% 25%, rgba(255, 255, 255, .3), transparent 40%),
-    color-mix(in srgb, var(--ad-glass-strong) 84%, var(--ad-accent) 5%);
-  box-shadow: 0 12px 26px color-mix(in srgb, var(--ad-accent) 13%, transparent), inset 0 1px 0 rgba(255, 255, 255, .26);
+    radial-gradient(circle at 34% 25%, rgba(255, 255, 255, .26), transparent 40%),
+    color-mix(in srgb, var(--ad-glass-strong) 80%, var(--ad-accent) 3%);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--ad-accent) 8%, transparent), inset 0 1px 0 rgba(255, 255, 255, .23);
 }
 .ad-task-overview > span:hover::before { opacity: 1; transform: scale(1); }
-.ad-task-overview > span:hover strong { transform: translateY(-1px) scale(1.035); }
+.ad-task-overview > span:hover strong { transform: none; }
 .ad-task-overview > span:hover small { color: var(--ad-accent); }
 .ad-task-overview > span strong,
 .ad-task-overview > span small {
   transition: transform .28s cubic-bezier(.16, 1, .3, 1), color .24s ease;
 }
-.ad-task-overview strong { color: var(--ad-accent); font-size: 22px; line-height: 1; letter-spacing: -.04em; }
+.ad-task-overview strong { color: var(--ad-accent); font-size: 18px; line-height: 1; letter-spacing: -.04em; }
 .ad-task-overview small { color: var(--ad-sub); font-size: 8px; }
 .ad-task-overview > i {
-  grid-column: 2 / 4;
+  grid-column: 2;
   grid-row: 1;
   align-self: center;
   position: relative;
-  height: 18px;
+  height: 12px;
   overflow: hidden;
   border-radius: 999px;
   background: color-mix(in srgb, var(--ad-line) 68%, transparent);
@@ -1586,16 +1553,16 @@
   pointer-events: none;
 }
 .ad-task-encouragement {
-  grid-column: 2 / 4;
+  grid-column: 2;
   grid-row: 2;
   justify-self: center;
-  width: calc(100% - 16px);
-  height: 6px;
-  min-height: 6px;
+  width: calc(100% - 10px);
+  height: 5px;
+  min-height: 5px;
   display: flex;
   align-items: center;
   max-width: none;
-  padding: 0 8px;
+  padding: 0 6px;
   box-sizing: border-box;
   border: 0;
   border-radius: 999px;
@@ -1609,14 +1576,14 @@
 .ad-task-reactions { width: 100%; display: flex; align-items: center; justify-content: space-around; }
 .ad-task-reactions > span {
   position: relative;
-  width: 18px;
-  height: 18px;
-  flex: 0 0 18px;
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
   display: grid;
   place-items: center;
   border-radius: 50%;
   background: color-mix(in srgb, var(--ad-card) 68%, transparent);
-  font-size: 10px;
+  font-size: 9px;
   line-height: 1;
   opacity: .72;
   transition: transform .34s cubic-bezier(.16, 1, .3, 1), background .25s ease, box-shadow .28s ease;
@@ -1683,7 +1650,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 0 0 9px;
+  margin: 0;
   padding: 0;
   background: transparent;
   box-shadow: none;
@@ -1722,7 +1689,7 @@
   gap: 7px;
   overflow-x: hidden;
   overflow-y: auto;
-  padding: 14px 4px 14px 1px;
+  padding: 8px 4px 14px 1px;
   overscroll-behavior: contain;
   scroll-padding-block: 14px;
   scrollbar-color: color-mix(in srgb, var(--ad-accent) 34%, transparent) transparent;
@@ -2347,48 +2314,40 @@
 .ad-life-day:hover { color: var(--ad-accent); }
 .ad-life-calendar-layer {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
   z-index: 10000;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  background: rgba(7, 7, 9, .24);
-  backdrop-filter: blur(18px) saturate(82%) brightness(.8);
-  -webkit-backdrop-filter: blur(18px) saturate(82%) brightness(.8);
+  width: 300px;
+  padding: 0;
+  background: transparent;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity .2s ease, visibility .2s ease;
-}
-.ad-life-calendar-layer.is-day {
-  background: rgba(245, 242, 245, .26);
-  backdrop-filter: blur(19px) saturate(88%) brightness(.94);
-  -webkit-backdrop-filter: blur(19px) saturate(88%) brightness(.94);
-}
-.ad-life-calendar-layer.is-night {
-  background: rgba(3, 4, 6, .34);
-  backdrop-filter: blur(19px) saturate(78%) brightness(.68);
-  -webkit-backdrop-filter: blur(19px) saturate(78%) brightness(.68);
+  transform: scale(var(--ad-calendar-scale, 1));
+  transform-origin: 0 0;
+  will-change: left, top, transform;
+  transition: opacity .2s ease, visibility .2s ease, transform .22s cubic-bezier(.2, .8, .2, 1);
 }
 .ad-life-calendar-layer.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
 .ad-life-calendar {
   position: relative;
-  width: min(326px, calc(100vw - 36px));
-  padding: 17px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px;
   border: 1px solid color-mix(in srgb, var(--ad-line) 64%, rgba(255, 255, 255, .28));
-  border-radius: 22px 26px 21px 24px;
+  border-radius: 22px;
   background:
     radial-gradient(90% 70% at 15% 0%, rgba(255, 255, 255, .16), transparent 55%),
     color-mix(in srgb, var(--ad-card) 88%, var(--ad-bg) 12%);
   color: var(--ad-text);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38), 0 28px 80px rgba(0, 0, 0, .42);
-  backdrop-filter: blur(48px) saturate(165%);
-  -webkit-backdrop-filter: blur(48px) saturate(165%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38), 0 16px 42px rgba(0, 0, 0, .24);
+  backdrop-filter: blur(28px) saturate(150%);
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
   opacity: 0;
   visibility: hidden;
-  transform: translateY(18px) scale(.9);
-  transform-origin: 50% 100%;
+  transform: translateY(-6px) scale(.96);
+  transform-origin: 100% 0;
   pointer-events: none;
   transition: opacity .18s ease, visibility .18s ease, transform .26s cubic-bezier(.18, .9, .24, 1.12);
 }
@@ -2397,6 +2356,10 @@
   visibility: visible;
   transform: translateY(0) scale(1);
   pointer-events: auto;
+}
+.ad-life-calendar.is-open:hover {
+  transform: translateY(-4px) scale(1.008);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .42), 0 22px 54px rgba(0, 0, 0, .29);
 }
 .ad-life-calendar-head { display: grid; grid-template-columns: 30px minmax(0, 1fr) 30px; align-items: center; gap: 8px; }
 .ad-life-calendar-nav {
@@ -2711,7 +2674,6 @@
   .ad-insight-icon { width: 34px; height: 34px; }
   .ad-source-list { grid-template-columns: 1fr; }
   .ad-dashboard { gap: 12px; }
-  .ad-related-list { grid-template-columns: 1fr; }
   .ad-option-wheel-layout { grid-template-columns: 1fr; }
   .ad-option-wheel { height: 122px; }
   .ad-now-card,
