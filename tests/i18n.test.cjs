@@ -168,7 +168,7 @@ test('checking a task preserves the page and task-list scroll positions', async 
   assert.equal(h.view.contentEl.querySelector('.ad-task-queue-list').scrollTop, 44);
 });
 
-test('the home keeps related links hidden, uses a compact task pill and opens an in-card calendar', async () => {
+test('the home keeps related links hidden, shows task counts and opens an in-card calendar', async () => {
   const h = await createHarness('en', { dailyFolder: 'Daily Notes' }, {
     'Daily Notes/2026-08-27.md': '# Journal\n[[Projects/Plan]]\n- [ ] Keep the layout compact',
     'Projects/Plan.md': '# Plan',
@@ -176,7 +176,7 @@ test('the home keeps related links hidden, uses a compact task pill and opens an
   await h.view.render();
 
   assert.equal(h.view.contentEl.querySelector('.ad-related-section'), null);
-  assert.ok(h.view.contentEl.querySelector('.ad-task-overview'));
+  assert.ok(h.view.contentEl.querySelector('.ad-task-tail'));
 
   h.view.contentEl.querySelector('.ad-life-today-button').click();
   const lifeCard = h.view.contentEl.querySelector('.ad-life-progress');
@@ -217,13 +217,13 @@ test('the calendar scales proportionally and stays inside a constrained view', a
   assert.ok(Number.parseFloat(layer.style.top) + 320 * scale <= 208.01);
 });
 
-test('the active task feedback icon follows the nearest percentage milestone', async () => {
+test('the task footer preserves completed and total counts', async () => {
   const completed = Array.from({ length: 24 }, (_, index) => `- [x] Completed ${index + 1}`);
   const h = await createHarness('en', { dailyFolder: 'Daily Notes' }, {
     'Projects/Progress.md': [...completed, '- [ ] Final task'].join('\n'),
   });
   await h.view.render();
 
-  assert.equal(h.view.contentEl.querySelector('.ad-task-overview strong').textContent, '96%');
-  assert.equal(h.view.contentEl.querySelector('.ad-task-reactions > span.is-active').textContent, '🎉');
+  assert.equal(h.view.contentEl.querySelector('.ad-task-tail').lastElementChild.textContent, '24 / 25 done');
+
 });

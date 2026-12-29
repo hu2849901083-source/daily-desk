@@ -4048,11 +4048,13 @@ var AlexDeskView = class extends ItemView {
     return "sparkles";
   }
   async onOpen() {
+    this.deskClosed = false;
     this.plugin.views.add(this);
     this.contentEl.addClass("alex-desk-root");
     await this.render();
   }
   async onClose() {
+    this.deskClosed = true;
     this.plugin.views.delete(this);
     window.clearInterval(this.carouselTimer);
     window.cancelAnimationFrame(this.optionWheelFrame);
@@ -4090,6 +4092,7 @@ var AlexDeskView = class extends ItemView {
     this.contentEl.classList.add(`palette-${palette}`);
     this.contentEl.setAttribute("lang", locale());
     this.contentEl.dataset.language = language();
+    this.contentEl.classList.add("ad-bookcloth");
   }
   captureScrollState() {
     const root = this.contentEl;
@@ -4179,12 +4182,21 @@ var AlexDeskView = class extends ItemView {
   }
   renderPage(root, data) {
     const page = el(root, "div", "ad-page");
-    this.renderGreeting(page, data);
-    this.renderHero(page, data);
-    this.renderInsights(page, data);
+    if (!this.deskOpened) {
+      this.deskOpened = true;
+      page.addClass("is-arriving");
+    }
+    const cover = el(page, "div", "ad-cover");
+    this.renderGreeting(cover, data);
+    this.renderHero(cover, data);
+    const spread = el(page, "div", "ad-spread");
+    this.renderToday(spread, data);
+    this.renderTaskQueue(spread, data.taskQueue);
+    el(page, "h2", "ad-review-heading", language() === "zh" ? "\u7FFB\u770B\u8FC7\u53BB" : "Looking back");
     const dashboard = el(page, "div", "ad-dashboard");
-    this.renderToday(dashboard, data);
     this.renderHeatmap(dashboard, data);
+    this.renderLifeProgress(dashboard, data.lifeProgress);
+    this.renderInsights(page, data);
     const footer = el(page, "footer", "ad-footer");
     el(footer, "span", "", t("\u6240\u6709\u5185\u5BB9\u5747\u4FDD\u5B58\u5728\u672C\u5730"));
     el(footer, "span", "", t("{0} \u7BC7\u7B14\u8BB0", formatNumber(data.totalNotes)));
@@ -4192,7 +4204,7 @@ var AlexDeskView = class extends ItemView {
   renderGreeting(parent, data) {
     const section = el(parent, "header", "ad-greeting");
     const identity4 = el(section, "div", "ad-identity");
-    const avatar = el(identity4, "div", "ad-avatar");
+    const avatar = el(section, "div", "ad-avatar");
     if (data.avatarUrl) {
       const image = el(avatar, "img");
       image.src = data.avatarUrl;
@@ -4203,41 +4215,45 @@ var AlexDeskView = class extends ItemView {
       avatar.appendText(settingText(this.plugin.settings, "displayName").slice(0, 1).toUpperCase());
     }
     const copy6 = el(identity4, "div", "ad-greeting-copy");
-    const line = el(copy6, "span", "ad-decor-line");
-    el(line, "i");
     const title = el(copy6, "h1");
     title.appendText(`${data.greeting}${language() === "zh" ? "\uFF0C" : ", "}`);
     el(title, "em", "", settingText(this.plugin.settings, "displayName"));
-    el(copy6, "p", "ad-date", `${data.dateLabel} \xB7 ${data.weekday}`);
     el(copy6, "p", "ad-motto", settingText(this.plugin.settings, "motto"));
     const tools = el(section, "div", "ad-greeting-tools");
-    const paletteNames = {
-      reading: ["book-open", t("\u9605\u8BFB\u6696\u7EB8")],
-      monochrome: ["circle", t("\u9ED1\u767D\u6781\u7B80")],
-      pink: ["heart", t("\u67D4\u548C\u7C89\u7EA2")],
-      ocean: ["waves", t("\u9759\u8C27\u6D77\u84DD")]
-    };
-    const activePalette = PALETTES.has(this.plugin.settings.palette) ? this.plugin.settings.palette : "reading";
-    const palette = el(tools, "button", `ad-tool-button ad-palette-button palette-${activePalette}`);
-    setIcon(palette, paletteNames[activePalette][0]);
-    palette.setAttribute("aria-label", t("\u5F53\u524D\u4E3B\u9898\uFF1A{0}\uFF0C\u70B9\u51FB\u5207\u6362", paletteNames[activePalette][1]));
-    palette.addEventListener("click", () => this.cyclePalette());
+    el(tools, "span", "ad-desk-date", [data.dateLabel, data.weekday].filter(Boolean).join(" \xB7 "));
     const mode = el(tools, "button", "ad-tool-button");
-    setIcon(mode, this.effectiveMode() === "night" ? "sun" : "moon");
-    mode.setAttribute("aria-label", this.effectiveMode() === "night" ? t("\u5207\u6362\u5230\u767D\u5929\u6A21\u5F0F") : t("\u5207\u6362\u5230\u9ED1\u591C\u6A21\u5F0F"));
+    this.syncModeButton(mode);
     mode.addEventListener("click", () => this.toggleMode());
   }
-  async toggleMode() {
-    this.plugin.settings.colorMode = this.effectiveMode() === "night" ? "day" : "night";
-    await this.plugin.saveSettings();
-    this.render();
+  syncModeButton(button) {
+    const night = this.effectiveMode() === "night";
+    setIcon(button, night ? "sun" : "moon");
+    const label = language() === "zh" ? night ? "\u5207\u6362\u5230\u767D\u5929\u6A21\u5F0F" : "\u5207\u6362\u5230\u9ED1\u591C\u6A21\u5F0F" : night ? "Switch to day mode" : "Switch to night mode";
+    button.setAttribute("aria-label", label);
+    button.title = label;
   }
-  async cyclePalette() {
-    const palettes = ["reading", "monochrome", "pink", "ocean"];
-    const current = palettes.indexOf(this.plugin.settings.palette);
-    this.plugin.settings.palette = palettes[(current + 1 + palettes.length) % palettes.length];
-    await this.plugin.saveSettings();
-    this.render();
+  async toggleMode() {
+    const previous = this.plugin.settings.colorMode;
+    const refresh = () => {
+      this.applyAppearance();
+      const mode = this.contentEl.querySelector(".ad-greeting-tools .ad-tool-button");
+      if (mode) this.syncModeButton(mode);
+      if (this.calendarLayer) {
+        const night = this.effectiveMode() === "night";
+        this.calendarLayer.classList.toggle("is-night", night);
+        this.calendarLayer.classList.toggle("is-day", !night);
+      }
+    };
+    this.plugin.settings.colorMode = this.effectiveMode() === "night" ? "day" : "night";
+    refresh();
+    try {
+      await this.plugin.saveSettings();
+    } catch (error) {
+      this.plugin.settings.colorMode = previous;
+      refresh();
+      console.error("[Daily Desk] Failed to save color mode", error);
+      new Notice(language() === "zh" ? "\u65E5\u591C\u8BBE\u7F6E\u672A\u80FD\u4FDD\u5B58\uFF0C\u5DF2\u6062\u590D\u539F\u6A21\u5F0F\u3002" : "Could not save the display mode. Previous mode restored.");
+    }
   }
   renderHero(parent, data) {
     const hero = el(parent, "section", "ad-hero");
@@ -4286,7 +4302,11 @@ var AlexDeskView = class extends ItemView {
     }
     el(hero, "div", "ad-hero-shade");
     el(hero, "div", "ad-hero-blur");
-    el(hero, "strong", "ad-hero-caption", settingText(this.plugin.settings, "heroCaption"));
+    const greetingCopy = parent.querySelector(".ad-greeting-copy");
+    const heroCaption = settingText(this.plugin.settings, "heroCaption");
+    if (heroCaption && heroCaption !== settingText(this.plugin.settings, "motto")) {
+      el(greetingCopy || hero, "strong", "ad-hero-caption", heroCaption);
+    }
     this.renderSystemSpectrum(hero);
     this.heroDots = [];
     const controls = el(hero, "div", "ad-carousel");
@@ -4301,6 +4321,7 @@ var AlexDeskView = class extends ItemView {
         const dot4 = el(dots, "button");
         dot4.setAttribute("aria-label", t("\u7B2C {0} \u5F20\u5C01\u9762", index + 1));
         dot4.addEventListener("click", () => {
+          if (this.heroIndex !== index) this.playDeskSound("paper");
           this.heroIndex = index;
           this.updateHeroTrack(true);
         });
@@ -4317,7 +4338,7 @@ var AlexDeskView = class extends ItemView {
     this.updateHeroDots();
     if (this.plugin.settings.carouselEnabled && data.heroImages.length > 1) {
       const seconds = Math.max(3, Math.min(60, Number(this.plugin.settings.carouselSeconds) || 8));
-      this.carouselTimer = window.setInterval(() => this.changeHero(1), seconds * 1e3);
+      this.carouselTimer = window.setInterval(() => this.changeHero(1, false), seconds * 1e3);
     }
   }
   renderSystemSpectrum(hero) {
@@ -4413,14 +4434,19 @@ var AlexDeskView = class extends ItemView {
     slide.addEventListener("pointerup", finish);
     slide.addEventListener("pointercancel", finish);
   }
-  changeHero(direction) {
-    if (!this.heroImages?.length) return;
+  changeHero(direction, manual = true) {
+    if (!this.heroImages || this.heroImages.length < 2) return;
+    if (manual) this.playDeskSound("paper");
     this.heroIndex = (this.heroIndex + direction + this.heroImages.length) % this.heroImages.length;
     this.updateHeroTrack(true);
   }
   updateHeroTrack(animate = true) {
     if (!this.heroTrack || !this.heroImages?.length) return;
-    this.heroTrack.toggleClass("is-animated", animate);
+    this.heroTrack.toggleClass("is-animated", animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    if (animate) this.deskMotion(this.heroSlides[this.heroIndex]?.slide, [
+      { opacity: 0.62, filter: "sepia(.36)" },
+      { opacity: 1, filter: "none" }
+    ], 520);
     this.heroTrack.style.transform = `translate3d(-${this.heroIndex * 100}%, 0, 0)`;
     this.updateHeroDots();
     this.activateHeroMesh();
@@ -4434,6 +4460,7 @@ var AlexDeskView = class extends ItemView {
     this.heroMeshCleanup = null;
     const current = this.heroSlides?.[this.heroIndex];
     const meshFactory = this.plugin.createElasticMesh;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (!current?.slide?.isConnected || !current.imageUrl || typeof meshFactory !== "function") return;
     meshFactory(current.slide, current.imageUrl, {
       interaction: "hover",
@@ -4509,13 +4536,17 @@ var AlexDeskView = class extends ItemView {
     const { head, body } = this.panel(parent, settingText(this.plugin.settings, "todayTitle"), "ad-today-panel");
     const badge = el(head, "span", "ad-day-badge", t("\u4ECA\u65E5 {0} \u5B57", formatNumber(data.todayCharacters)));
     badge.setAttribute("aria-label", t("\u4ECA\u65E5\u5B57\u6570"));
+    el(head, "span", "ad-robin").setAttribute("aria-hidden", "true");
     body.addClass("is-today-layout");
     if (!data.todayFile) {
       const empty = el(body, "button", "ad-today-empty");
       el(empty, "strong", "", t("\u4ECA\u5929\u8FD8\u662F\u4E00\u5F20\u767D\u7EB8"));
       el(empty, "span", "", t("\u5199\u4E0B\u7B2C\u4E00\u53E5\u8BDD\uFF0C\u5C31\u5DF2\u7ECF\u662F\u4E00\u6B21\u5F00\u59CB\u3002"));
-      empty.addEventListener("click", () => this.plugin.openToday());
-      this.renderLifeProgress(body, data.lifeProgress);
+      el(empty, "span", "ad-write", language() === "zh" ? "\u5199\u4E00\u7B14" : "Write");
+      empty.addEventListener("click", () => {
+        this.playDeskSound("pen");
+        this.plugin.openToday();
+      });
       return;
     }
     body.addClass("is-populated");
@@ -4528,14 +4559,26 @@ var AlexDeskView = class extends ItemView {
     const excerptFrame = el(nowCopy, "div", "ad-markdown-frame");
     const excerptEl = el(excerptFrame, "div", "ad-markdown-excerpt");
     this.renderMarkdownExcerpt(excerptEl, data.todayMarkdown, data.todayFile.path);
-    now.addEventListener("click", (event) => {
-      if (event.target.closest("a")) return;
+    const actions = el(body, "div", "ad-letter-actions");
+    const write = el(actions, "button", "ad-write");
+    setIcon(el(write, "i"), "pen-line");
+    el(write, "span", "", language() === "zh" ? "\u63A5\u7740\u5199" : "Continue");
+    const original = el(actions, "button", "ad-original", language() === "zh" ? "\u6253\u5F00\u539F\u6587 \u2197" : "Open note \u2197");
+    const openNote = () => {
+      this.playDeskSound("pen");
       this.plugin.openFile(data.todayFile);
+    };
+    write.addEventListener("click", openNote);
+    original.addEventListener("click", openNote);
+    now.addEventListener("click", (event) => {
+      if (!event.target.closest("a, button, input")) openNote();
     });
     now.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" || event.key === " ") this.plugin.openFile(data.todayFile);
+      if (event.target === now && (event.key === "Enter" || event.key === " ")) {
+        event.preventDefault();
+        openNote();
+      }
     });
-    this.renderLifeProgress(body, data.lifeProgress);
   }
   renderLifeProgress(parent, data) {
     const section = el(parent, "section", `ad-life-progress glass-surface ${data.hasBirthDate ? "" : "is-unset"}`);
@@ -4600,7 +4643,7 @@ var AlexDeskView = class extends ItemView {
     dateTrigger.setAttribute("aria-description", t("\u6253\u5F00\u65E5\u671F\u5B9A\u4F4D"));
     dateTrigger.setAttribute("aria-haspopup", "dialog");
     dateTrigger.setAttribute("aria-expanded", "false");
-    const calendarLayer = document.body.createDiv({ cls: "ad-life-calendar-layer" });
+    const calendarLayer = document.body.createDiv({ cls: "ad-life-calendar-layer ad-book-calendar" });
     calendarLayer.addClass(`is-${this.effectiveMode()}`);
     this.calendarLayer = calendarLayer;
     const appearance = getComputedStyle(this.contentEl);
@@ -4695,7 +4738,7 @@ var AlexDeskView = class extends ItemView {
       updateLifeDays(next);
       returnButton.disabled = next === 0;
       returnButton.toggleClass("is-available", next > 0);
-      if (withSound) this.playWheelTick();
+      if (withSound && this.contentEl.isConnected) this.playWheelTick();
     };
     const layoutDays = (value) => {
       const base = Math.floor(value);
@@ -5049,7 +5092,6 @@ var AlexDeskView = class extends ItemView {
     } else {
       best.disabled = true;
     }
-    this.renderTaskQueue(body, data.taskQueue);
   }
   renderTaskQueue(parent, taskData) {
     const pending = taskData?.pending || [];
@@ -5060,27 +5102,8 @@ var AlexDeskView = class extends ItemView {
     el(heading, "strong", "", t("\u5F85\u529E\u62FE\u53D6"));
     el(head, "i");
     el(head, "small", "ad-task-queue-count", t("\u6563\u843D\u5728 {0} \u7BC7\u7B14\u8BB0\u4E2D", taskData?.sourceCount || 0));
-    const overview = el(section, "div", "ad-task-overview");
-    const total = pending.length + (taskData?.completedTotal || 0);
-    const completedRatio = total ? Math.round((taskData?.completedTotal || 0) / total * 100) : 0;
-    const encouragement = !total ? t("\u6E05\u5355\u8FD8\u662F\u7A7A\u7684") : completedRatio === 100 ? t("\u4ECA\u5929\u7684\u6E05\u5355\uFF0C\u6F02\u4EAE\u6536\u5C3E") : completedRatio >= 75 ? t("\u53EA\u5DEE\u4E00\u70B9\uFF0C\u7A33\u7A33\u6536\u5C3E") : completedRatio >= 50 ? t("\u5DF2\u7ECF\u8D70\u8FC7\u4E00\u534A") : completedRatio >= 25 ? t("\u8282\u594F\u6B63\u5728\u5F62\u6210") : completedRatio > 0 ? t("\u5DF2\u7ECF\u5F00\u59CB\uFF0C\u5F88\u597D") : t("\u5148\u5B8C\u6210\u6700\u5C0F\u7684\u4E00\u4EF6");
-    section.toggleClass("is-complete", total > 0 && completedRatio === 100);
-    const summary = el(overview, "span");
-    el(summary, "strong", "", `${completedRatio}%`);
-    const progress = el(overview, "i");
-    progress.style.setProperty("--ad-task-progress", `${completedRatio}%`);
-    const currentStage = !total || completedRatio === 0 ? 0 : completedRatio < 25 ? 1 : completedRatio < 50 ? 2 : completedRatio < 75 ? 3 : completedRatio < 100 ? 4 : 5;
-    const encouragementPill = el(overview, "div", `ad-task-encouragement stage-${currentStage}`);
-    const reactionOptions = [["\u{1F642}", t("\u5148\u5B8C\u6210\u6700\u5C0F\u7684\u4E00\u4EF6")], ["\u{1F44D}", t("\u5DF2\u7ECF\u5F00\u59CB\uFF0C\u5F88\u597D")], ["\u{1F44F}\u{1F3FB}", t("\u8282\u594F\u6B63\u5728\u5F62\u6210")], ["\u2728", t("\u5DF2\u7ECF\u8D70\u8FC7\u4E00\u534A")], ["\u{1F389}", t("\u6F02\u4EAE\u6536\u5C3E")]];
-    const activeReaction = Math.round(completedRatio / 100 * (reactionOptions.length - 1));
-    const reactionRail = el(encouragementPill, "div", "ad-task-reactions");
-    reactionOptions.forEach(([emoji, label], index) => {
-      const displayLabel = index === activeReaction ? encouragement : label;
-      const reaction = el(reactionRail, "span", index === activeReaction ? "is-active" : "", emoji);
-      reaction.dataset.label = displayLabel;
-      reaction.setAttribute("role", "img");
-      reaction.setAttribute("aria-label", displayLabel);
-    });
+    const done = taskData?.completedTotal || 0;
+    const total = pending.length + done;
     const filters = el(section, "div", "ad-task-filters");
     const pendingFilter = el(filters, "button", "is-active", t("\u5F85\u5B8C\u6210 {0}", pending.length));
     const completedFilter = el(filters, "button", "", t("\u6700\u8FD1\u5B8C\u6210 {0}", completed.length));
@@ -5098,7 +5121,8 @@ var AlexDeskView = class extends ItemView {
           const shouldCelebrate = !task.completed && checkbox.checked;
           const checkboxBounds = checkbox.getBoundingClientRect();
           await this.plugin.toggleTask(task);
-          if (shouldCelebrate) this.celebrateTaskCheck(checkboxBounds);
+          if (shouldCelebrate) this.finishCheck(checkboxBounds);
+          else this.playDeskSound("tab");
         } catch (error) {
           console.error("[Daily Desk] Task update failed", error);
           checkbox.checked = task.completed;
@@ -5144,93 +5168,87 @@ var AlexDeskView = class extends ItemView {
       }
       tasks.forEach(renderTask);
     };
-    pendingFilter.addEventListener("click", () => renderList("pending"));
-    completedFilter.addEventListener("click", () => renderList("completed"));
+    const selectFilter = (mode) => {
+      const target = mode === "pending" ? pendingFilter : completedFilter;
+      if (target.classList.contains("is-active")) return;
+      renderList(mode);
+      this.playDeskSound("tab");
+      this.deskMotion(list, [{ opacity: 0.55, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }]);
+    };
+    pendingFilter.addEventListener("click", () => selectFilter("pending"));
+    completedFilter.addEventListener("click", () => selectFilter("completed"));
     renderList(pending.length ? "pending" : "completed");
+    const tail = el(section, "div", "ad-task-tail");
+    el(tail, "span", "", "\u2767");
+    el(tail, "span", "", language() === "zh" ? "\u5DF2\u5B8C\u6210 " + done + " / " + total : done + " / " + total + " done");
   }
-  celebrateTaskCheck(bounds) {
-    const celebration = document.body.createDiv({ cls: "ad-task-check-celebration" });
-    const appearance = window.getComputedStyle(this.contentEl);
-    celebration.style.left = `${bounds.left + bounds.width / 2}px`;
-    celebration.style.top = `${bounds.top + bounds.height / 2}px`;
-    celebration.style.setProperty("--ad-task-check-accent", appearance.getPropertyValue("--ad-accent").trim());
-    celebration.createSpan({ cls: "ad-task-check-ring" });
-    const core = celebration.createSpan({ cls: "ad-task-check-core" });
-    setIcon(core, "check");
-    for (let index = 0; index < 12; index += 1) {
-      const spark = celebration.createSpan({ cls: `ad-task-check-spark shape-${index % 3}` });
-      spark.style.setProperty("--angle", `${index * 30 + (Math.random() * 8 - 4)}deg`);
-      spark.style.setProperty("--distance", `${20 + Math.random() * 13}px`);
-      spark.style.setProperty("--delay", `${Math.random() * 55}ms`);
-      spark.style.setProperty("--spin", `${90 + Math.random() * 220}deg`);
+  // Short, offline foley. One shared context per view, closed by onClose.
+  playDeskSound(kind) {
+    if (this.deskClosed) return;
+    const settings = this.plugin.settings;
+    const level = Number(settings.rediscoverySoundVolume ?? 0.22);
+    if (settings.rediscoverySoundEnabled === false || !Number.isFinite(level) || level <= 0) return;
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) return;
+    const time = performance.now();
+    if (time - (this.lastDeskSound ?? -Infinity) < 65) return;
+    this.lastDeskSound = time;
+    try {
+      if (!this.wheelAudioContext || this.wheelAudioContext.state === "closed") {
+        this.wheelAudioContext = new Audio();
+      }
+      const context = this.wheelAudioContext;
+      if (context.state === "suspended") context.resume().catch(() => {
+      });
+      const volume = Math.min(0.6, level);
+      const sounds = {
+        paper: [[0, 0.15, 730, 3150, 0.19], [0.082, 0.14, 2100, 480, 0.14]],
+        pen: [[0, 0.061, 3600, 2300, 0.17], [0.074, 0.092, 1950, 3200, 0.14]],
+        stamp: [[0, 0.085, 480, 165, 0.68], [0.018, 0.054, 2700, 850, 0.19]],
+        tick: [[0, 0.026, 1740, 660, 0.32]],
+        tab: [[0, 0.049, 1200, 480, 0.29], [0.034, 0.035, 2090, 1100, 0.1]]
+      };
+      for (const [delay, duration, from, to, peak] of sounds[kind]) {
+        const start = context.currentTime + delay;
+        const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * duration), context.sampleRate);
+        const samples = buffer.getChannelData(0);
+        for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+        const noise = context.createBufferSource();
+        const filter = context.createBiquadFilter();
+        const gain = context.createGain();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(from, start);
+        filter.frequency.exponentialRampToValueAtTime(to, start + duration);
+        filter.Q.value = kind === "tick" ? 2 : 0.65;
+        gain.gain.setValueAtTime(0, start);
+        gain.gain.linearRampToValueAtTime(peak * volume, start + (kind === "paper" ? 0.038 : 4e-3));
+        gain.gain.exponentialRampToValueAtTime(1e-5, start + duration);
+        noise.buffer = buffer;
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(context.destination);
+        noise.start(start);
+      }
+    } catch {
     }
-    window.setTimeout(() => celebration.remove(), 900);
-    this.playTaskCheckSound();
-  }
-  playTaskCheckSound() {
-    if (this.plugin.settings.rediscoverySoundEnabled === false) return;
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContext) return;
-    if (!this.wheelAudioContext || this.wheelAudioContext.state === "closed") {
-      this.wheelAudioContext = new AudioContext();
-    }
-    const context = this.wheelAudioContext;
-    context.resume?.().catch(() => {
-    });
-    const rawVolume = Number(this.plugin.settings.rediscoverySoundVolume);
-    const volume = Number.isFinite(rawVolume) ? Math.max(0, Math.min(1, rawVolume)) : 0.22;
-    [659.25, 880].forEach((frequency, index) => {
-      const start = context.currentTime + index * 0.045;
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-      oscillator.type = "sine";
-      oscillator.frequency.setValueAtTime(frequency, start);
-      gain.gain.setValueAtTime(1e-4, start);
-      gain.gain.exponentialRampToValueAtTime(Math.max(2e-4, volume * 0.055), start + 0.012);
-      gain.gain.exponentialRampToValueAtTime(1e-4, start + 0.16);
-      oscillator.connect(gain);
-      gain.connect(context.destination);
-      oscillator.start(start);
-      oscillator.stop(start + 0.17);
-    });
   }
   playWheelTick() {
-    if (this.plugin.settings.rediscoverySoundEnabled === false) return;
-    const now = performance.now();
-    if (now - this.wheelLastTick < 70) return;
-    this.wheelLastTick = now;
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContext) return;
-    if (!this.wheelAudioContext || this.wheelAudioContext.state === "closed") {
-      this.wheelAudioContext = new AudioContext();
-    }
-    const context = this.wheelAudioContext;
-    context.resume?.().catch(() => {
-    });
-    const duration = 0.026;
-    const length3 = Math.max(1, Math.floor(context.sampleRate * duration));
-    const buffer = context.createBuffer(1, length3, context.sampleRate);
-    const channel = buffer.getChannelData(0);
-    for (let index = 0; index < length3; index += 1) {
-      const envelope = Math.pow(1 - index / length3, 4);
-      channel[index] = (Math.random() * 2 - 1) * envelope;
-    }
-    const source = context.createBufferSource();
-    const filter = context.createBiquadFilter();
-    const gain = context.createGain();
-    filter.type = "bandpass";
-    filter.frequency.value = 1500;
-    filter.Q.value = 0.7;
-    const rawVolume = Number(this.plugin.settings.rediscoverySoundVolume);
-    const volume = Number.isFinite(rawVolume) ? Math.max(0, Math.min(1, rawVolume)) : 0.22;
-    gain.gain.setValueAtTime(volume * 0.11, context.currentTime);
-    gain.gain.exponentialRampToValueAtTime(1e-4, context.currentTime + duration);
-    source.buffer = buffer;
-    source.connect(filter);
-    filter.connect(gain);
-    gain.connect(context.destination);
-    source.start();
-    source.stop(context.currentTime + duration);
+    this.playDeskSound("tick");
+  }
+  deskMotion(node, frames, duration = 245) {
+    if (!node?.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    node.animate(frames, { duration, easing: "cubic-bezier(.2,.7,.25,1)" });
+  }
+  finishCheck(bounds) {
+    if (!this.contentEl.isConnected) return;
+    this.playDeskSound("stamp");
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const stamp = el(document.body, "div", "ad-ink-check", "\u2713");
+    stamp.setAttribute("aria-hidden", "true");
+    stamp.style.left = bounds.left + bounds.width / 2 + "px";
+    stamp.style.top = bounds.top + bounds.height / 2 + "px";
+    stamp.addEventListener("animationend", () => stamp.remove(), { once: true });
+    window.setTimeout(() => stamp.remove(), 700);
   }
   async renderMarkdownExcerpt(container, markdown, sourcePath) {
     const cleaned = String(markdown || "").replace(/^---[\s\S]*?---\s*/m, "").replace(/^#\s+\d{4}年\d{1,2}月\d{1,2}日\s*$/m, "").replace(/^#\s+\d{4}-\d{2}-\d{2}\s*$/m, "").trim();
@@ -5383,7 +5401,7 @@ var AlexDeskSettingTab = class extends PluginSettingTab {
       await this.plugin.saveSettings();
       this.plugin.refreshViews();
     }));
-    new Setting(containerEl).setName(t("\u65E5\u671F\u6EDA\u8F6E\u58F0\u97F3")).setDesc(t("\u56DE\u770B\u8FC7\u53BB\u65E5\u671F\u65F6\u64AD\u653E\u8F7B\u5FAE\u7684\u672C\u5730\u523B\u5EA6\u58F0\u3002")).addToggle((toggle) => toggle.setValue(this.plugin.settings.rediscoverySoundEnabled !== false).onChange(async (value) => {
+    new Setting(containerEl).setName(language() === "zh" ? "\u684C\u9762\u4EA4\u4E92\u58F0\u97F3" : "Desk interaction sounds").setDesc(t("\u56DE\u770B\u8FC7\u53BB\u65E5\u671F\u65F6\u64AD\u653E\u8F7B\u5FAE\u7684\u672C\u5730\u523B\u5EA6\u58F0\u3002")).addToggle((toggle) => toggle.setValue(this.plugin.settings.rediscoverySoundEnabled !== false).onChange(async (value) => {
       this.plugin.settings.rediscoverySoundEnabled = value;
       await this.plugin.saveSettings();
     }));
