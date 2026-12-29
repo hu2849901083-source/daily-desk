@@ -834,18 +834,7 @@ class AlexDeskView extends ItemView {
     calendar.setAttribute("role", "dialog");
     calendar.setAttribute("aria-label", t("\u9009\u62E9\u4EBA\u751F\u8FDB\u5EA6\u65E5\u671F"));
     calendar.setAttribute("aria-hidden", "true");
-    const returnButton = el(wheel, "button", "ad-life-calendar-trigger");
-    for (let index = 0; index < 6; index += 1) {
-      const ring = el(returnButton, "span", "ad-life-magic-ring");
-      ring.style.setProperty("--ad-ring-size", `${16 + index * 5}px`);
-      ring.style.setProperty("--ad-ring-angle", `${index * 31}deg`);
-      ring.style.setProperty("--ad-ring-mix", `${56 - index * 5}%`);
-      ring.style.setProperty("--ad-ring-peak", String(0.5 - index * 0.055));
-      ring.style.setProperty("--ad-ring-mid", String(0.32 - index * 0.04));
-      ring.style.setProperty("--ad-ring-duration", `${4.15 + index * 0.28}s`);
-      ring.style.setProperty("--ad-ring-delay", `${index * -0.61}s`);
-    }
-    returnButton.setAttribute("aria-label", t("\u56DE\u5230\u4ECA\u5929"));
+    const returnButton = el(wheel, "button", "ad-life-calendar-trigger", t("回到今天"));
     returnButton.disabled = true;
     const slotCount = 11;
     const centerSlot = Math.floor(slotCount / 2);
@@ -1250,12 +1239,40 @@ class AlexDeskView extends ItemView {
     [0, 2, 4].forEach((index) => el(weekdayLabels, "span", "", weekdayNames()[index]));
     const grid = el(chart, "div", "ad-heatmap-grid");
     grid.style.setProperty("--weeks", String(data.heatmap.weeks));
+    // The chart scrolls horizontally. Use the top layer so its edges cannot clip the date.
+    const tip = el(panel, "div", "ad-heat-tip");
+    tip.setAttribute("popover", "manual");
+    tip.setAttribute("aria-hidden", "true");
+    const hideTip = () => {
+      this.contentEl.removeEventListener("scroll", hideTip, true);
+      tip.hidePopover();
+    };
     data.heatmap.days.forEach((day) => {
       const cell = el(grid, "button", `ad-heat-cell heat-${heatLevel(day.characters)}`);
       if (day.isToday) cell.addClass("is-today");
-      cell.setAttribute("aria-label", t("{0}\uFF0C{1} \u5B57", day.label, formatNumber(day.characters)));
-      cell.setAttribute("data-tooltip-position", "top");
+      const label = t("{0}，{1} 字", day.label, formatNumber(day.characters));
+      cell.setAttribute("aria-label", label);
+      const showTip = () => {
+        tip.textContent = label;
+        tip.showPopover();
+        this.contentEl.addEventListener("scroll", hideTip, true);
+        const rect = cell.getBoundingClientRect();
+        const width = cell.ownerDocument.documentElement.clientWidth;
+        const centered = rect.left + (rect.width - tip.offsetWidth) / 2;
+        const left = Math.max(6, Math.min(centered, width - tip.offsetWidth - 6));
+        const above = rect.top - tip.offsetHeight - 7;
+        tip.style.left = left + "px";
+        tip.style.top = (above < 4 ? rect.bottom + 7 : above) + "px";
+      };
+      cell.addEventListener("mouseenter", showTip);
+      cell.addEventListener("mouseleave", hideTip);
+      cell.addEventListener("focus", showTip);
+      cell.addEventListener("blur", hideTip);
+      cell.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") hideTip();
+      });
       cell.addEventListener("click", () => {
+        hideTip();
         if (day.dailyFile) this.plugin.openFile(day.dailyFile);
         else if (day.isToday) this.plugin.openToday();
       });
