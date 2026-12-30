@@ -3663,9 +3663,12 @@
  .ad-bookcloth .ad-today-panel .ad-robin {display:block;right:14px;top:12px;width:40px;height:50px}
  .ad-bookcloth .ad-spread .ad-today-panel .ad-panel-head {padding-right:46px}
 }
+
 .ad-mobile-return {
- position:fixed;z-index:10000;top:calc(env(safe-area-inset-top) + 58px);right:14px;
- min-height:44px;padding:8px 16px;border:1px solid #c7a877;border-radius:16px;
- background:#722f31;color:#fff0ce;font:14px/1.4 var(--font-interface);
- box-shadow:0 3px 10px #20120c40;
+ position:fixed;z-index:10000;top:calc(env(safe-area-inset-top) + 12px);right:12px;
+ display:flex;align-items:center;justify-content:center;
+ width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:50%;
+ background:var(--background-primary);color:var(--text-normal);
+ box-shadow:0 4px 24px #00000011;
 }
+.ad-mobile-return svg {width:var(--icon-size,24px);height:var(--icon-size,24px)}

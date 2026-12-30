@@ -1,15 +1,10 @@
-# Daily Desk 1.12.1
+# Daily Desk 1.12.2
 
-## English
-- Fixes mobile scroll handoff at the edges of note and task content.
-- Separates task checkboxes, text and source labels for touch layouts.
-- Adds a return-to-Daily-Desk button after opening a note on mobile.
-- Retains the robin stamp on phone-sized screens.
-- Verified on a USB-connected Xiaomi phone with six consecutive vertical gestures, task spacing and note return navigation.
+- Match the mobile return button to the native left toolbar button with a home icon.
+- Align both controls horizontally and mirror their size, background, border and shadow.
+- Re-align on viewport resize and clean up observers when returning or unloading.
 
-## 简体中文
-- 修复移动端随笔和待办区域边缘的滚动传递。
-- 调整待办复选框、文字和来源标签，避免触控布局拥挤。
-- 手机打开笔记后提供返回Daily Desk按钮。
-- 手机保留知更鸟邮票设计。
-- USB小米真机验证连续6次滑动、待办间距与笔记返回流程。
+- 手机返回入口改为与左侧工具按钮一致的圆形主页图标。
+- 左右大小、背景、边框和阴影统一，保持水平对齐。
+- 窗口尺寸变化时重新对齐，返回或卸载时清理监听。
+- USB安卓真机验证左右44px且顶边一致，返回功能通过。

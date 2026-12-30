@@ -1882,7 +1882,7 @@ class AlexDeskPlugin extends Plugin {
   onunload() {
     window.clearTimeout(this.refreshTimer);
     this.stopSystemAudioCapture();
-    this.mobileReturnButton?.remove();
+    this.mobileReturnCleanup?.();
   }
 
   async saveSettings() { await this.saveData(this.settings); }
@@ -2411,15 +2411,42 @@ class AlexDeskPlugin extends Plugin {
     await leaf.openFile(file);
     this.app.workspace.setActiveLeaf(leaf, { focus: true });
     if (Platform?.isMobile) {
-      this.mobileReturnButton?.remove();
-      const button = el(document.body, "button", "ad-mobile-return",
-        language() === "zh" ? "返回 Daily Desk" : "Back to Daily Desk");
+      this.mobileReturnCleanup?.();
+      const button = el(document.body, "button", "view-action clickable-icon mod-raised ad-mobile-return");
+      const label = language() === "zh" ? "返回 Daily Desk" : "Back to Daily Desk";
+      button.setAttribute("aria-label", label);
+      button.title = label;
+      setIcon(button, "house");
+      const reference = Array.from(document.querySelectorAll(".sidebar-toggle-button.mod-left"))
+        .find(node => node.getBoundingClientRect().width > 0);
+      const align = () => {
+        if (!reference?.isConnected) return;
+        const rect = reference.getBoundingClientRect();
+        const style = getComputedStyle(reference);
+        button.style.top = rect.top + "px";
+        button.style.right = rect.left + "px";
+        button.style.width = rect.width + "px";
+        button.style.height = rect.height + "px";
+        for (const key of ["background", "border", "borderRadius", "boxShadow", "color"])
+          button.style[key] = style[key];
+      };
+      align();
+      window.addEventListener?.("resize", align);
+      window.visualViewport?.addEventListener("resize", align);
+      const observer = typeof ResizeObserver === "function" ? new ResizeObserver(align) : null;
+      if (reference) observer?.observe(reference);
+      this.mobileReturnCleanup = () => {
+        button.remove();
+        observer?.disconnect();
+        window.removeEventListener?.("resize", align);
+        window.visualViewport?.removeEventListener("resize", align);
+      };
       this.mobileReturnButton = button;
       button.addEventListener("click", async () => {
         button.disabled = true;
         try {
           await this.activateView();
-          button.remove();
+          this.mobileReturnCleanup?.();
         } finally {
           button.disabled = false;
         }
