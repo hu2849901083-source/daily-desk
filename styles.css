@@ -3672,3 +3672,41 @@
  box-shadow:0 4px 24px #00000011;
 }
 .ad-mobile-return svg {width:var(--icon-size,24px);height:var(--icon-size,24px)}
+
+/* A task list owns its full intrinsic height; the footer follows it in flow. */
+@media (pointer:coarse) {
+ .ad-bookcloth .ad-page .ad-spread .ad-task-queue {
+  display:block;height:auto;min-height:0;max-height:none;align-self:start;
+ }
+ .ad-bookcloth .ad-page .ad-spread .ad-task-queue .ad-task-queue-list {
+  display:grid;grid-template-columns:minmax(0,1fr);height:auto;min-height:0;max-height:none;
+  flex:none;overflow:visible;grid-auto-rows:auto;align-content:start;
+ }
+ .ad-bookcloth .ad-page .ad-spread .ad-task-queue .ad-task-tail {
+  position:static;inset:auto;display:flex;flex-wrap:wrap;gap:8px;
+  margin:16px 0 0;padding:0;height:auto;min-height:0;max-width:100%;
+ }
+ .ad-bookcloth .ad-page .ad-spread .ad-task-queue .ad-task-queue-item {
+  min-width:0;width:100%;height:auto;max-height:none;
+  grid-template-columns:28px minmax(0,1fr) 14px;
+ }
+ .ad-bookcloth .ad-page .ad-spread .ad-task-queue .ad-task-copy {
+  width:100%;min-width:0;max-width:100%;height:auto;overflow:hidden;
+ }
+ .ad-bookcloth .ad-page .ad-task-queue .ad-task-markdown,
+ .ad-bookcloth .ad-page .ad-task-queue .ad-task-markdown p {
+  min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:normal;
+ }
+}
+.ad-bookcloth .ad-page .ad-spread .ad-task-queue input.ad-task-checkbox[type=checkbox] {
+ box-sizing:border-box;appearance:none;-webkit-appearance:none;flex:none;
+ background-position:center;background-repeat:no-repeat;background-size:70% 70%;
+}
+.ad-bookcloth .ad-page .ad-spread .ad-task-queue input.ad-task-checkbox[type=checkbox]::before,
+.ad-bookcloth .ad-page .ad-spread .ad-task-queue input.ad-task-checkbox[type=checkbox]::after {
+ content:none!important;display:none!important;
+}
+.ad-bookcloth .ad-page .ad-spread .ad-task-queue input.ad-task-checkbox[type=checkbox]:checked {
+ background-color:var(--wine);background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22m5%2012%204.5%204.5L19%207%22%20fill%3D%22none%22%20stroke%3D%22%23fff5df%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E"); background-position:center;
+ background-repeat:no-repeat;background-size:70% 70%;border-color:var(--wine);
+}
