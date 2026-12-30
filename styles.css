@@ -3636,10 +3636,36 @@
  .ad-bookcloth .ad-task-checkbox {min-width:28px;min-height:28px}
  .ad-bookcloth .ad-task-copy {min-width:0;overflow-wrap:anywhere}
  .ad-bookcloth .ad-page {padding-bottom:max(24px,env(safe-area-inset-bottom))}
- .ad-bookcloth .ad-markdown-excerpt,.ad-bookcloth .ad-task-queue-list {overscroll-behavior:contain}
+ .ad-bookcloth .ad-markdown-excerpt,.ad-bookcloth .ad-task-queue-list {overscroll-behavior:auto}
 }
 @container desk (max-width:480px) {
  .ad-bookcloth .ad-cover .ad-greeting .ad-avatar {--portrait:64px}
  .ad-bookcloth .ad-cover .ad-greeting .ad-identity {padding-left:80px}
  .ad-bookcloth .ad-greeting-tools .ad-desk-date {font-size:10px;max-width:calc(100cqw - 80px);white-space:normal}
+}
+
+/* Keep vertical gestures on the page and give task content independent space. */
+@media (pointer:coarse) {
+ .ad-bookcloth .ad-markdown-excerpt,.ad-bookcloth .ad-task-queue-list {overscroll-behavior:auto;touch-action:pan-y}
+ .ad-bookcloth .ad-spread .ad-task-queue-list {max-height:none;overflow:visible}
+ .ad-bookcloth .ad-task-queue .ad-task-queue-list .ad-task-queue-item {
+  display:grid;grid-template-columns:28px minmax(0,1fr) 14px;column-gap:12px;
+  align-items:start;padding:12px 0;min-height:56px;
+ }
+ .ad-bookcloth .ad-task-queue .ad-task-queue-list .ad-task-copy {
+  display:flex;flex-direction:column;align-items:stretch;gap:5px;min-width:0;
+ }
+ .ad-bookcloth .ad-task-queue .ad-task-copy small {max-width:100%;font-size:12px;white-space:normal}
+ .ad-bookcloth .ad-task-queue .ad-task-markdown {max-width:100%;overflow-wrap:anywhere}
+ .ad-bookcloth .ad-task-queue input.ad-task-checkbox {margin:0}
+}
+@container desk (max-width:480px) {
+ .ad-bookcloth .ad-today-panel .ad-robin {display:block;right:14px;top:12px;width:40px;height:50px}
+ .ad-bookcloth .ad-spread .ad-today-panel .ad-panel-head {padding-right:46px}
+}
+.ad-mobile-return {
+ position:fixed;z-index:10000;top:calc(env(safe-area-inset-top) + 58px);right:14px;
+ min-height:44px;padding:8px 16px;border:1px solid #c7a877;border-radius:16px;
+ background:#722f31;color:#fff0ce;font:14px/1.4 var(--font-interface);
+ box-shadow:0 3px 10px #20120c40;
 }

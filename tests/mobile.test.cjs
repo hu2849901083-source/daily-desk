@@ -11,3 +11,17 @@ for(const lang of ['en','zh'])test(lang+' mobile renders with synced audio enabl
  assert.ok(h.view.contentEl.querySelector('.ad-task-queue'));
  assert.equal(h.errors.length,0);
 });
+
+test('mobile note opens expose a return action that clears after returning',async()=>{
+ const h=await createHarness('en',{}, {'Example.md':'Example'},true);
+ const file=h.plugin.app.vault.getAbstractFileByPath('Example.md');
+ let returned=false;
+ h.plugin.activateView=async()=>{returned=true};
+ await h.plugin.openFile(file);
+ const button=h.document.querySelector('.ad-mobile-return');
+ assert.ok(button);
+ button.click();
+ await new Promise(resolve=>setTimeout(resolve,0));
+ assert.ok(returned);
+ assert.equal(h.document.querySelector('.ad-mobile-return'),null);
+});

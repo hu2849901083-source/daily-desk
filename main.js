@@ -5541,6 +5541,7 @@ var AlexDeskPlugin = class extends Plugin {
   onunload() {
     window.clearTimeout(this.refreshTimer);
     this.stopSystemAudioCapture();
+    this.mobileReturnButton?.remove();
   }
   async saveSettings() {
     await this.saveData(this.settings);
@@ -6039,6 +6040,25 @@ tags:
     const leaf = this.app.workspace.getLeaf("tab");
     await leaf.openFile(file);
     this.app.workspace.setActiveLeaf(leaf, { focus: true });
+    if (Platform?.isMobile) {
+      this.mobileReturnButton?.remove();
+      const button = el(
+        document.body,
+        "button",
+        "ad-mobile-return",
+        language() === "zh" ? "\u8FD4\u56DE Daily Desk" : "Back to Daily Desk"
+      );
+      this.mobileReturnButton = button;
+      button.addEventListener("click", async () => {
+        button.disabled = true;
+        try {
+          await this.activateView();
+          button.remove();
+        } finally {
+          button.disabled = false;
+        }
+      });
+    }
   }
 };
 module.exports = AlexDeskPlugin;
