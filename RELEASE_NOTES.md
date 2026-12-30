@@ -1,13 +1,17 @@
-# Daily Desk 1.11.1
+# Daily Desk 1.12.0
 
 ## English
-
-- Hover over a writing heatmap square or focus it with the keyboard to see its date and character count, including days with no writing.
-- Removed the stacked edges below today's writing and the history spread.
-- Replaced the timeline arrow with a burgundy Return to today button in the vintage stationery style.
+- Based on 1.11.1 with its heatmap dates, paper-edge and return-button fixes.
+- Enables Android/iOS/iPadOS installation with the existing vintage design and core features.
+- Removes Node.js dependencies from startup and gates Windows audio capture to desktop.
+- Mobile devices omit system audio capture and its settings, including when desktop settings are synced.
+- Adds touch-sized controls, safe-area spacing and responsive phone/tablet layout.
+- Android USB-device loading, touch day/night toggle and calendar verified. Apple hardware has not been tested.
 
 ## 简体中文
-
-- 悬停或用键盘聚焦热力图方格，即可查看当天日期和字数，未写作的日期也能查看。
-- 去掉今日随笔和「翻看过去」底部的多层边框，保留柔和纸张投影。
-- 日期轮下方的箭头改为酒红色「回到今天」按钮，与复古信纸风格呼应。
+- 基于1.11.1，继承热力图日期、纸张边缘及返回按钮更新。
+- 开放安卓、iOS、iPadOS安装，沿用现有复古设计和核心功能。
+- 启动过程不加载Node.js依赖，Windows音频模块仅在桌面按需加载。
+- 手机和平板不提供音频捕捉及设置，同步桌面设置也不会触发捕捉。
+- 加大触控范围，适配安全区域和手机、平板布局。
+- 已在USB小米手机验证加载、日夜触控和日期面板，尚未使用苹果真机验证。

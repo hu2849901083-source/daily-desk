@@ -3803,6 +3803,7 @@ var require_morning_blossom = __commonJS({
 // src/main.js
 var {
   Plugin,
+  Platform,
   ItemView,
   PluginSettingTab,
   Setting,
@@ -3815,7 +3816,6 @@ var {
 } = require("obsidian");
 var { createI18n, defaultText } = require_i18n();
 var { t, language, locale, settingText, migrateTextSettings, formatDate, weekdays: weekdayNames, formatNumber } = createI18n(getLanguage);
-var { spawn } = require("child_process");
 var { createElasticMesh: createElasticMesh2 } = (init_elastic_mesh(), __toCommonJS(elastic_mesh_exports));
 var audioMeterModule = require_audio_meter();
 var AUDIO_METER_SCRIPT = audioMeterModule.default || audioMeterModule;
@@ -4342,7 +4342,7 @@ var AlexDeskView = class extends ItemView {
     }
   }
   renderSystemSpectrum(hero) {
-    if (this.plugin.settings.systemSpectrumEnabled !== true) return;
+    if (Platform?.isMobile || this.plugin.settings.systemSpectrumEnabled !== true) return;
     const spectrum = el(hero, "div", "ad-system-spectrum");
     spectrum.setAttribute("aria-hidden", "true");
     const availableStyles = /* @__PURE__ */ new Set(["soft-bars", "mirror", "dots", "blocks"]);
@@ -5346,38 +5346,40 @@ var AlexDeskSettingTab = class extends PluginSettingTab {
       this.plugin.refreshViews();
       new Notice(t("\u5C01\u9762\u53D6\u666F\u4F4D\u7F6E\u5DF2\u91CD\u7F6E\u3002"));
     }));
-    new Setting(containerEl).setName(t("\u7CFB\u7EDF\u97F3\u9891\u9891\u8C31")).setDesc(t("\u5728\u6A2A\u5E45\u5E95\u90E8\u663E\u793A\u968F\u7CFB\u7EDF\u58F0\u97F3\u8DF3\u52A8\u7684\u97F3\u8C31\u3002Windows \u76F4\u63A5\u8BFB\u53D6\u672C\u673A\u626C\u58F0\u5668\u5CF0\u503C\uFF0C\u4E0D\u9700\u8981\u5C4F\u5E55\u5171\u4EAB\u6743\u9650\u3002")).addToggle((toggle) => toggle.setValue(this.plugin.settings.systemSpectrumEnabled === true).onChange(async (value) => {
-      this.plugin.settings.systemSpectrumEnabled = value;
-      const connection = value ? this.plugin.startSystemAudioCapture(true) : Promise.resolve(false);
-      if (!value) this.plugin.stopSystemAudioCapture();
-      await this.plugin.saveSettings();
-      if (value) await connection;
-      this.plugin.refreshViews();
-    })).addButton((button) => button.setButtonText(t("\u91CD\u65B0\u8FDE\u63A5")).onClick(async () => {
-      this.plugin.stopSystemAudioCapture();
-      const connected = await this.plugin.startSystemAudioCapture(true);
-      if (connected) new Notice(t("\u7CFB\u7EDF\u58F0\u97F3\u5DF2\u8FDE\u63A5\uFF0C\u64AD\u653E\u97F3\u4E50\u5373\u53EF\u770B\u5230\u9891\u8C31\u8DF3\u52A8\u3002"));
-      this.plugin.refreshViews();
-    }));
-    new Setting(containerEl).setName(t("\u9891\u8C31\u989C\u8272")).setDesc(t("\u9ED8\u8BA4\u8DDF\u968F\u5F53\u524D\u914D\u8272\u4E3B\u9898\uFF1B\u9009\u62E9\u989C\u8272\u540E\u5C06\u56FA\u5B9A\u4F7F\u7528\u81EA\u5B9A\u4E49\u989C\u8272\u3002")).addColorPicker((picker) => picker.setValue(this.plugin.settings.systemSpectrumColor || "#a85c45").onChange(async (value) => {
-      this.plugin.settings.systemSpectrumColor = value;
-      await this.plugin.saveSettings();
-      this.plugin.refreshViews();
-    })).addExtraButton((button) => button.setIcon("rotate-ccw").setTooltip(t("\u6062\u590D\u8DDF\u968F\u4E3B\u9898")).onClick(async () => {
-      this.plugin.settings.systemSpectrumColor = "";
-      await this.plugin.saveSettings();
-      this.plugin.refreshViews();
-      this.display();
-    }));
-    new Setting(containerEl).setName(t("\u9891\u8C31\u6837\u5F0F")).setDesc(t("\u56DB\u79CD\u6837\u5F0F\u5171\u7528\u540C\u4E00\u5B89\u5168\u9AD8\u5EA6\uFF0C\u4E0D\u4F1A\u4E0E\u6A2A\u5E45\u6587\u6848\u91CD\u53E0\u3002")).addDropdown((dropdown) => dropdown.addOption("soft-bars", t("\u67D4\u5149\u97F3\u67F1")).addOption("mirror", t("\u955C\u50CF\u8109\u51B2")).addOption("dots", t("\u5706\u70B9\u58F0\u6CE2")).addOption("blocks", t("\u5206\u6BB5\u5747\u8861\u5668")).setValue(this.plugin.settings.systemSpectrumStyle || "soft-bars").onChange(async (value) => {
-      this.plugin.settings.systemSpectrumStyle = value;
-      await this.plugin.saveSettings();
-      this.plugin.refreshViews();
-    }));
-    new Setting(containerEl).setName(t("\u97F3\u9891\u54CD\u5E94\u9608\u503C")).setDesc(t("\u6570\u503C\u8D8A\u4F4E\u8D8A\u7075\u654F\u3001\u8DF3\u52A8\u8D8A\u660E\u663E\uFF1B\u6570\u503C\u8D8A\u9AD8\u8D8A\u5E73\u7F13\u3002\u9AD8\u5EA6\u59CB\u7EC8\u9650\u5236\u5728\u9891\u8C31\u533A\u57DF\u5185\u3002")).addSlider((slider) => slider.setLimits(0, 40, 1).setDynamicTooltip().setValue(Number.isFinite(Number(this.plugin.settings.systemSpectrumThreshold)) ? Number(this.plugin.settings.systemSpectrumThreshold) : 12).onChange(async (value) => {
-      this.plugin.settings.systemSpectrumThreshold = value;
-      await this.plugin.saveSettings();
-    }));
+    if (!Platform?.isMobile) {
+      new Setting(containerEl).setName(t("\u7CFB\u7EDF\u97F3\u9891\u9891\u8C31")).setDesc(t("\u5728\u6A2A\u5E45\u5E95\u90E8\u663E\u793A\u968F\u7CFB\u7EDF\u58F0\u97F3\u8DF3\u52A8\u7684\u97F3\u8C31\u3002Windows \u76F4\u63A5\u8BFB\u53D6\u672C\u673A\u626C\u58F0\u5668\u5CF0\u503C\uFF0C\u4E0D\u9700\u8981\u5C4F\u5E55\u5171\u4EAB\u6743\u9650\u3002")).addToggle((toggle) => toggle.setValue(this.plugin.settings.systemSpectrumEnabled === true).onChange(async (value) => {
+        this.plugin.settings.systemSpectrumEnabled = value;
+        const connection = value ? this.plugin.startSystemAudioCapture(true) : Promise.resolve(false);
+        if (!value) this.plugin.stopSystemAudioCapture();
+        await this.plugin.saveSettings();
+        if (value) await connection;
+        this.plugin.refreshViews();
+      })).addButton((button) => button.setButtonText(t("\u91CD\u65B0\u8FDE\u63A5")).onClick(async () => {
+        this.plugin.stopSystemAudioCapture();
+        const connected = await this.plugin.startSystemAudioCapture(true);
+        if (connected) new Notice(t("\u7CFB\u7EDF\u58F0\u97F3\u5DF2\u8FDE\u63A5\uFF0C\u64AD\u653E\u97F3\u4E50\u5373\u53EF\u770B\u5230\u9891\u8C31\u8DF3\u52A8\u3002"));
+        this.plugin.refreshViews();
+      }));
+      new Setting(containerEl).setName(t("\u9891\u8C31\u989C\u8272")).setDesc(t("\u9ED8\u8BA4\u8DDF\u968F\u5F53\u524D\u914D\u8272\u4E3B\u9898\uFF1B\u9009\u62E9\u989C\u8272\u540E\u5C06\u56FA\u5B9A\u4F7F\u7528\u81EA\u5B9A\u4E49\u989C\u8272\u3002")).addColorPicker((picker) => picker.setValue(this.plugin.settings.systemSpectrumColor || "#a85c45").onChange(async (value) => {
+        this.plugin.settings.systemSpectrumColor = value;
+        await this.plugin.saveSettings();
+        this.plugin.refreshViews();
+      })).addExtraButton((button) => button.setIcon("rotate-ccw").setTooltip(t("\u6062\u590D\u8DDF\u968F\u4E3B\u9898")).onClick(async () => {
+        this.plugin.settings.systemSpectrumColor = "";
+        await this.plugin.saveSettings();
+        this.plugin.refreshViews();
+        this.display();
+      }));
+      new Setting(containerEl).setName(t("\u9891\u8C31\u6837\u5F0F")).setDesc(t("\u56DB\u79CD\u6837\u5F0F\u5171\u7528\u540C\u4E00\u5B89\u5168\u9AD8\u5EA6\uFF0C\u4E0D\u4F1A\u4E0E\u6A2A\u5E45\u6587\u6848\u91CD\u53E0\u3002")).addDropdown((dropdown) => dropdown.addOption("soft-bars", t("\u67D4\u5149\u97F3\u67F1")).addOption("mirror", t("\u955C\u50CF\u8109\u51B2")).addOption("dots", t("\u5706\u70B9\u58F0\u6CE2")).addOption("blocks", t("\u5206\u6BB5\u5747\u8861\u5668")).setValue(this.plugin.settings.systemSpectrumStyle || "soft-bars").onChange(async (value) => {
+        this.plugin.settings.systemSpectrumStyle = value;
+        await this.plugin.saveSettings();
+        this.plugin.refreshViews();
+      }));
+      new Setting(containerEl).setName(t("\u97F3\u9891\u54CD\u5E94\u9608\u503C")).setDesc(t("\u6570\u503C\u8D8A\u4F4E\u8D8A\u7075\u654F\u3001\u8DF3\u52A8\u8D8A\u660E\u663E\uFF1B\u6570\u503C\u8D8A\u9AD8\u8D8A\u5E73\u7F13\u3002\u9AD8\u5EA6\u59CB\u7EC8\u9650\u5236\u5728\u9891\u8C31\u533A\u57DF\u5185\u3002")).addSlider((slider) => slider.setLimits(0, 40, 1).setDynamicTooltip().setValue(Number.isFinite(Number(this.plugin.settings.systemSpectrumThreshold)) ? Number(this.plugin.settings.systemSpectrumThreshold) : 12).onChange(async (value) => {
+        this.plugin.settings.systemSpectrumThreshold = value;
+        await this.plugin.saveSettings();
+      }));
+    }
     new Setting(containerEl).setName(t("\u663C\u591C\u6A21\u5F0F")).setDesc(t("\u81EA\u52A8\u6A21\u5F0F\u8DDF\u968F Obsidian\u3002")).addDropdown((dropdown) => dropdown.addOption("auto", t("\u8DDF\u968F Obsidian")).addOption("day", t("\u767D\u5929")).addOption("night", t("\u9ED1\u591C")).setValue(this.plugin.settings.colorMode).onChange(async (value) => {
       this.plugin.settings.colorMode = value;
       await this.plugin.saveSettings();
@@ -5565,7 +5567,7 @@ var AlexDeskPlugin = class extends Plugin {
     this.refreshTimer = window.setTimeout(() => this.refreshViews(), 750);
   }
   async startSystemAudioCapture(allowPrompt = false) {
-    if (this.settings.systemSpectrumEnabled !== true) return false;
+    if (Platform?.isMobile || this.settings.systemSpectrumEnabled !== true) return false;
     if (this.systemAudioAnalyser && this.systemAudioStream?.active) {
       await this.systemAudioContext?.resume?.().catch(() => {
       });
@@ -5705,7 +5707,8 @@ var AlexDeskPlugin = class extends Plugin {
     });
   }
   async startNativeAudioMeter() {
-    if (process.platform !== "win32") return false;
+    if (Platform?.isMobile || typeof process === "undefined" || process.platform !== "win32") return false;
+    const { spawn } = require("child_process");
     if (this.systemAudioNativeProcess && Date.now() - this.systemAudioNativeUpdatedAt < 800) return true;
     this.systemAudioNativeProcess?.kill?.();
     this.systemAudioNativeProcess = null;

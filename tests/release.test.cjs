@@ -12,7 +12,7 @@ test('release versions and the public English identity are consistent', () => {
   assert.equal(manifest.name, 'Daily Desk');
   assert.equal(manifest.id, 'alex-desk');
   assert.equal(manifest.minAppVersion, '1.8.7');
-  assert.equal(manifest.isDesktopOnly, true);
+  assert.equal(manifest.isDesktopOnly, false);
   assert.equal(pkg.version, manifest.version);
   assert.equal(lock.version, manifest.version);
   assert.equal(lock.packages[''].version, manifest.version);
@@ -29,7 +29,7 @@ test('three-file installation loads without sidecar runtime dependencies', () =>
   } });
   vm.runInContext(fs.readFileSync(path.join(root, 'main.js'), 'utf8'), context);
   assert.equal(typeof context.module.exports, 'function');
-  assert.deepEqual([...new Set(requests)].sort(), ['child_process', 'obsidian']);
+  assert.deepEqual([...new Set(requests)].sort(), ['obsidian']);
 });
 
 test('example banners are valid WebP files embedded in the three-file installation', () => {

@@ -1,5 +1,6 @@
 const {
   Plugin,
+  Platform,
   ItemView,
   PluginSettingTab,
   Setting,
@@ -12,7 +13,7 @@ const {
 } = require("obsidian");
 const { createI18n, defaultText } = require("./i18n");
 const { t, language, locale, settingText, migrateTextSettings, formatDate, weekdays: weekdayNames, formatNumber } = createI18n(getLanguage);
-const { spawn } = require("child_process");
+
 const { createElasticMesh } = require("./elastic-mesh");
 const audioMeterModule = require("./audio-meter.ps1");
 const AUDIO_METER_SCRIPT = audioMeterModule.default || audioMeterModule;
@@ -523,7 +524,7 @@ class AlexDeskView extends ItemView {
     }
   }
   renderSystemSpectrum(hero) {
-    if (this.plugin.settings.systemSpectrumEnabled !== true) return;
+    if (Platform?.isMobile || this.plugin.settings.systemSpectrumEnabled !== true) return;
     const spectrum = el(hero, "div", "ad-system-spectrum");
     spectrum.setAttribute("aria-hidden", "true");
     const availableStyles = /* @__PURE__ */ new Set(["soft-bars", "mirror", "dots", "blocks"]);
@@ -1580,6 +1581,7 @@ class AlexDeskSettingTab extends PluginSettingTab {
           new Notice(t("封面取景位置已重置。"));
         }));
 
+    if (!Platform?.isMobile) {
     new Setting(containerEl)
       .setName(t("系统音频频谱"))
       .setDesc(t("在横幅底部显示随系统声音跳动的音谱。Windows 直接读取本机扬声器峰值，不需要屏幕共享权限。"))
@@ -1650,6 +1652,8 @@ class AlexDeskSettingTab extends PluginSettingTab {
           this.plugin.settings.systemSpectrumThreshold = value;
           await this.plugin.saveSettings();
         }));
+
+    }
 
     new Setting(containerEl)
       .setName(t("昼夜模式"))
@@ -1903,7 +1907,7 @@ class AlexDeskPlugin extends Plugin {
   }
 
   async startSystemAudioCapture(allowPrompt = false) {
-    if (this.settings.systemSpectrumEnabled !== true) return false;
+    if (Platform?.isMobile || this.settings.systemSpectrumEnabled !== true) return false;
     if (this.systemAudioAnalyser && this.systemAudioStream?.active) {
       await this.systemAudioContext?.resume?.().catch(() => {});
       return true;
@@ -2042,7 +2046,8 @@ class AlexDeskPlugin extends Plugin {
   }
 
   async startNativeAudioMeter() {
-    if (process.platform !== "win32") return false;
+    if (Platform?.isMobile || typeof process === "undefined" || process.platform !== "win32") return false;
+    const { spawn } = require("child_process");
     if (this.systemAudioNativeProcess && Date.now() - this.systemAudioNativeUpdatedAt < 800) return true;
     this.systemAudioNativeProcess?.kill?.();
     this.systemAudioNativeProcess = null;

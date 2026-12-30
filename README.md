@@ -7,7 +7,7 @@ A local home for daily notes, tasks, and writing activity.
 [![Release](https://img.shields.io/github/v/release/hu2849901083-source/daily-desk)](https://github.com/hu2849901083-source/daily-desk/releases)
 [![License](https://img.shields.io/github/license/hu2849901083-source/daily-desk)](LICENSE)
 
-English · 简体中文 · Desktop only / 仅桌面端
+English · 简体中文 · Windows / macOS / Linux / Android / iOS / iPadOS
 
 ## Preview / 界面预览
 
@@ -32,7 +32,7 @@ Daily Desk brings daily notes, Markdown tasks, character counts, a writing heatm
 - Explore note counts, character totals and 12–52 weeks of writing activity.
 - Browse past dates with a timeline and calendar.
 - Customize the avatar, image carousel, elastic banner, and light/dark appearance.
-- Optionally enable a system audio visualizer with four styles, theme/custom colors, sensitivity control, and fade-out after ten seconds of silence.
+- Optionally enable a desktop system audio visualizer with four styles, theme/custom colors, sensitivity control, and fade-out after ten seconds of silence.
 
 ### Language
 
@@ -44,7 +44,7 @@ The public plugin name remains **Daily Desk** in every language. Previously know
 
 ### Install
 
-Requires **Obsidian 1.8.7 or newer, desktop only**.
+Requires **Obsidian 1.8.7 or newer**. Supports desktop, Android phones/tablets, iPhone and iPad. System audio capture is available on desktop only.
 
 #### Community directory
 
@@ -142,3 +142,11 @@ If Daily Desk makes your day a little easier, you can support its development wi
 Scan with a compatible payment app, or open an image to view it at full size. Verify the recipient and amount before confirming. Payments are handled by the payment provider, not by the plugin.
 
 请使用支持的支付应用扫码，或点击图片查看原图；确认付款前，请核对收款方及金额。付款由支付平台处理，插件不处理付款。
+
+### Mobile / 手机与平板
+
+Version 1.12.0 enables mobile installation with the same vintage design and core note, task, heatmap and calendar features. Controls adapt to touch and safe areas. System audio capture and its settings are omitted on mobile.
+
+1.12.0 开放移动端安装，延续复古设计与笔记、待办、热力图和日期回顾功能，适配触控与安全区域。手机和平板不提供系统音频捕捉及相关设置。
+
+Android tested on a USB-connected Xiaomi device. Phone/tablet responsive layouts were checked in Chromium. WebKit download timed out; iOS/iPadOS engine and hardware testing remain pending.

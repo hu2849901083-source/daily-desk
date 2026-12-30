@@ -2847,7 +2847,7 @@
 @container desk (max-width:760px){
   .ad-bookcloth .ad-page{--edge:18px}
   .ad-bookcloth .ad-spread{grid-template-columns:100%;gap:31px}
-  
+
   .ad-bookcloth .ad-dashboard .ad-heatmap-panel,.ad-bookcloth .ad-dashboard .ad-life-progress.glass-surface{padding:22px 16px}
   .ad-bookcloth .ad-greeting-tools{top:17px;gap:8px}
   .ad-bookcloth .ad-desk-date{font:13px var(--book);letter-spacing:0}
@@ -2898,7 +2898,7 @@
  .ad-bookcloth .ad-write,.ad-bookcloth .ad-task-queue-item,.ad-bookcloth .ad-task-copy{transition:background-color .18s ease,background .18s ease,box-shadow .18s ease}
  .ad-bookcloth .ad-write:hover{transform:translateY(-2px) rotate(-1.6deg);box-shadow:1px 4px 5px #41271c4d}
  .ad-bookcloth .ad-spread .ad-write:active{transform:translateY(2px);box-shadow:inset 0 2px 4px #27060277}
- 
+
  .ad-bookcloth .ad-task-checkbox:checked+.ad-task-copy{text-decoration:line-through;color:var(--wine)}
  .ad-bookcloth .ad-insight-detail{animation:ad-book-open .24s ease-out}
 }
@@ -2961,7 +2961,7 @@
 }
 @media (prefers-reduced-motion:reduce){
   .ad-bookcloth .ad-page .ad-hero .ad-hero-track.is-animated{transition:none!important}
-  
+
   .ad-ink-check{display:none}
 }
 
@@ -3369,7 +3369,7 @@
   border-radius:50%;
   padding:1.5px;
   background:var(--dial) center/18px 18px no-repeat,
-    radial-gradient(ellipse at 33% 10%,#ffefd334,transparent 55%), 
+    radial-gradient(ellipse at 33% 10%,#ffefd334,transparent 55%),
     linear-gradient(var(--enamel),var(--enamel)) content-box,
     linear-gradient(145deg,#936139,#ffedb6 26%,#966135 54%,#f6d696 80%,#805228);
   box-shadow:0 1px 3px #160f0ccb,inset 0 0 0 1px #42200666,inset 0 0 0 2px #f8ce7655;
@@ -3447,9 +3447,9 @@
 .ad-bookcloth .ad-page :is(.ad-task-checkbox,.ad-write,.ad-task-copy,.ad-original):focus-visible{outline:2px solid var(--wine)}
 
 @media (prefers-reduced-motion:no-preference) {
- 
+
   .ad-bookcloth .ad-cover .ad-hero-image{transition:filter .36s ease,transform .22s ease}
- 
+
 }
 @container desk (max-width:760px) {
   .ad-bookcloth .ad-greeting .ad-avatar {--portrait:46px;top:15px}
@@ -3626,4 +3626,20 @@
  .ad-bookcloth .ad-page .ad-cover .ad-hero .ad-system-spectrum {height:38px}
  .ad-bookcloth .ad-cover .ad-system-spectrum i {height:28px}
  .ad-bookcloth .ad-cover .ad-system-spectrum.style-mirror i {height:26px}
+}
+
+/* Touch devices retain the same materials with accessible controls. */
+@media (pointer:coarse) {
+ .ad-bookcloth .ad-cover .ad-greeting-tools button.ad-tool-button {width:44px;height:44px}
+ .ad-bookcloth .ad-cover .ad-greeting-tools button.ad-tool-button::before {inset:9px}
+ .ad-bookcloth .ad-carousel button,.ad-bookcloth .ad-task-filters button,.ad-bookcloth .ad-write,.ad-bookcloth .ad-open-note {min-height:44px}
+ .ad-bookcloth .ad-task-checkbox {min-width:28px;min-height:28px}
+ .ad-bookcloth .ad-task-copy {min-width:0;overflow-wrap:anywhere}
+ .ad-bookcloth .ad-page {padding-bottom:max(24px,env(safe-area-inset-bottom))}
+ .ad-bookcloth .ad-markdown-excerpt,.ad-bookcloth .ad-task-queue-list {overscroll-behavior:contain}
+}
+@container desk (max-width:480px) {
+ .ad-bookcloth .ad-cover .ad-greeting .ad-avatar {--portrait:64px}
+ .ad-bookcloth .ad-cover .ad-greeting .ad-identity {padding-left:80px}
+ .ad-bookcloth .ad-greeting-tools .ad-desk-date {font-size:10px;max-width:calc(100cqw - 80px);white-space:normal}
 }

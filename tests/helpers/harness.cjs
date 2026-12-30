@@ -4,7 +4,7 @@ const vm = require('node:vm');
 const { parseHTML } = require('linkedom');
 const moment = require('moment');
 
-async function createHarness(code = 'en', saved = {}, notes = {}) {
+async function createHarness(code = 'en', saved = {}, notes = {}, mobile = false) {
   const { window, document } = parseHTML('<html><body></body></html>');
   const proto = window.HTMLElement.prototype;
   proto.createEl = function(tag, options = {}) {
@@ -108,6 +108,7 @@ async function createHarness(code = 'en', saved = {}, notes = {}) {
   }
   const obsidian = {
     Plugin, ItemView, PluginSettingTab, Setting, TFile,
+    Platform: { isMobile: mobile },
     Notice: class { constructor(text) { app.lastNotice = text; } },
     getLanguage: () => language,
     normalizePath: p => p.replace(/\\/g, '/').replace(/\/+/g, '/'),
