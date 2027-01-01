@@ -4075,11 +4075,52 @@ var AlexDeskView = class extends ItemView {
     this.deskClosed = false;
     this.plugin.views.add(this);
     this.contentEl.addClass("alex-desk-root");
+    if (Platform?.isMobile) this.bindMobileBars();
     await this.render();
+  }
+  bindMobileBars() {
+    const root = this.contentEl;
+    const moving = "ad-is-scrolling";
+    let touching = false;
+    let timer;
+    const show = () => {
+      window.clearTimeout(timer);
+      root.removeClass(moving);
+    };
+    const scheduleShow = () => {
+      window.clearTimeout(timer);
+      if (!touching) timer = window.setTimeout(show, 200);
+    };
+    const onScroll = (event) => {
+      const hidden = root.hasClass(moving);
+      if (event.target !== root && !touching && !hidden) return;
+      if (!hidden) root.addClass(moving);
+      scheduleShow();
+    };
+    const touchStart = () => {
+      touching = true;
+      window.clearTimeout(timer);
+    };
+    const touchEnd = (event) => {
+      touching = event.touches.length > 0;
+      if (!touching && root.hasClass(moving)) scheduleShow();
+    };
+    const reset = () => {
+      touching = false;
+      show();
+    };
+    const options = { passive: true, capture: true };
+    this.registerDomEvent(root, "scroll", onScroll, options);
+    this.registerDomEvent(root, "touchstart", touchStart, options);
+    this.registerDomEvent(root, "touchend", touchEnd, options);
+    this.registerDomEvent(root, "touchcancel", touchEnd, options);
+    this.registerEvent(this.app.workspace.on("active-leaf-change", reset));
+    this.register(reset);
   }
   async onClose() {
     this.deskClosed = true;
     this.plugin.views.delete(this);
+    this.dismissHeatTip?.();
     window.clearInterval(this.carouselTimer);
     window.cancelAnimationFrame(this.optionWheelFrame);
     window.clearTimeout(this.optionWheelTimer);
@@ -4120,6 +4161,7 @@ var AlexDeskView = class extends ItemView {
   }
   captureScrollState() {
     const root = this.contentEl;
+    const chart = root.querySelector(".ad-heatmap-plot .ad-heatmap-chart");
     const nested = [".ad-markdown-excerpt", ".ad-task-queue-list"].flatMap(
       (selector) => Array.from(root.querySelectorAll(selector), (node, index) => ({
         selector,
@@ -4131,6 +4173,8 @@ var AlexDeskView = class extends ItemView {
     return {
       top: Number(root.scrollTop) || 0,
       left: Number(root.scrollLeft) || 0,
+      // Measure from the newest week so a first render starts on today.
+      heatmapRight: chart ? chart.scrollWidth - chart.clientWidth - chart.scrollLeft : 0,
       nested
     };
   }
@@ -4139,6 +4183,8 @@ var AlexDeskView = class extends ItemView {
     const restore = () => {
       this.contentEl.scrollTop = state.top;
       this.contentEl.scrollLeft = state.left;
+      const chart = this.contentEl.querySelector(".ad-heatmap-plot .ad-heatmap-chart");
+      if (chart) chart.scrollLeft = chart.scrollWidth - chart.clientWidth - state.heatmapRight;
       state.nested.forEach(({ selector, index, top, left }) => {
         const node = this.contentEl.querySelectorAll(selector)[index];
         if (!node) return;
@@ -4186,6 +4232,7 @@ var AlexDeskView = class extends ItemView {
     try {
       const data = await this.plugin.collectData();
       if (id !== this.renderId) return;
+      this.dismissHeatTip?.();
       root.empty();
       this.renderPage(root, data);
       this.restoreScrollState(scrollState);
@@ -5058,43 +5105,72 @@ var AlexDeskView = class extends ItemView {
   renderHeatmap(parent, data) {
     const { panel, head, body } = this.panel(parent, settingText(this.plugin.settings, "heatmapTitle"), "ad-heatmap-panel");
     panel.id = "alex-desk-heatmap";
-    const summary = el(head, "span", "ad-heatmap-range", t("\u8FD1 {0} \u5929", data.heatmap.days.length));
-    const stats = el(body, "div", "ad-heatmap-stats");
-    [
-      [compactNumber(data.heatmap.totalCharacters), t("\u8FD1{0}\u5468\u65E5\u8BB0\u5B57\u6570", data.heatmap.weeks)],
-      [String(data.heatmap.activeDays), t("\u8FD1{0}\u5468\u5199\u4F5C\u65E5", data.heatmap.weeks)],
-      [compactNumber(data.heatmap.averageCharacters), t("\u6D3B\u8DC3\u65E5\u5747\u5B57\u6570")]
-    ].forEach(([value, label]) => {
-      const item = el(stats, "div");
-      el(item, "strong", "", value);
-      el(item, "span", "", label);
-    });
-    const chart = el(body, "div", "ad-heatmap-chart");
+    const mobile = Platform?.isMobile;
+    if (!mobile) {
+      el(head, "span", "ad-heatmap-range", t("\u8FD1 {0} \u5929", data.heatmap.days.length));
+      const stats = el(body, "div", "ad-heatmap-stats");
+      [
+        [compactNumber(data.heatmap.totalCharacters), t("\u8FD1{0}\u5468\u65E5\u8BB0\u5B57\u6570", data.heatmap.weeks)],
+        [String(data.heatmap.activeDays), t("\u8FD1{0}\u5468\u5199\u4F5C\u65E5", data.heatmap.weeks)],
+        [compactNumber(data.heatmap.averageCharacters), t("\u6D3B\u8DC3\u65E5\u5747\u5B57\u6570")]
+      ].forEach(([value, label]) => {
+        const item = el(stats, "div");
+        el(item, "strong", "", value);
+        el(item, "span", "", label);
+      });
+    }
+    const plot = mobile ? el(body, "div", "ad-heatmap-plot") : body;
+    const chart = el(plot, "div", "ad-heatmap-chart");
     const monthRow = el(chart, "div", "ad-heatmap-months");
     monthRow.style.setProperty("--weeks", String(data.heatmap.weeks));
     data.heatmap.monthLabels.forEach((item) => {
       const label = el(monthRow, "span", "", item.label);
       label.style.gridColumn = String(item.column + 1);
     });
-    const weekdayLabels = el(chart, "div", "ad-heatmap-weekdays");
-    [0, 2, 4].forEach((index) => el(weekdayLabels, "span", "", weekdayNames()[index]));
+    const weekdayLabels = el(mobile ? plot : chart, "div", "ad-heatmap-weekdays");
+    const names = weekdayNames();
+    const rows = mobile ? [0, 1, 2, 3, 4, 5, 6] : [0, 2, 4];
+    rows.forEach((index) => {
+      const label = el(weekdayLabels, "span", "", names[index]);
+      label.style.gridRow = String(index + 1);
+    });
     const grid = el(chart, "div", "ad-heatmap-grid");
     grid.style.setProperty("--weeks", String(data.heatmap.weeks));
     const tip = el(panel, "div", "ad-heat-tip");
     tip.setAttribute("popover", "manual");
     tip.setAttribute("aria-hidden", "true");
+    let activeCell = null;
+    let lastTap = null;
+    const dismissOutside = (event) => {
+      if (event.target !== activeCell) hideTip();
+    };
     const hideTip = () => {
       this.contentEl.removeEventListener("scroll", hideTip, true);
-      tip.hidePopover();
+      panel.ownerDocument.removeEventListener("pointerdown", dismissOutside, true);
+      activeCell?.removeClass("is-inspected");
+      activeCell = null;
+      lastTap = null;
+      tip.hidePopover?.();
+      tip.hidden = true;
+      this.dismissHeatTip = null;
     };
+    tip.hidden = true;
     data.heatmap.days.forEach((day) => {
       const cell = el(grid, "button", `ad-heat-cell heat-${heatLevel(day.characters)}`);
       if (day.isToday) cell.addClass("is-today");
       const label = t("{0}\uFF0C{1} \u5B57", day.label, formatNumber(day.characters));
       cell.setAttribute("aria-label", label);
       const showTip = () => {
+        if (activeCell && activeCell !== cell) hideTip();
+        activeCell = cell;
+        if (mobile) {
+          cell.addClass("is-inspected");
+          panel.ownerDocument.addEventListener("pointerdown", dismissOutside, true);
+        }
+        this.dismissHeatTip = hideTip;
         tip.textContent = label;
-        tip.showPopover();
+        tip.hidden = false;
+        tip.showPopover?.();
         this.contentEl.addEventListener("scroll", hideTip, true);
         const rect = cell.getBoundingClientRect();
         const width = cell.ownerDocument.documentElement.clientWidth;
@@ -5102,19 +5178,33 @@ var AlexDeskView = class extends ItemView {
         const left = Math.max(6, Math.min(centered, width - tip.offsetWidth - 6));
         const above = rect.top - tip.offsetHeight - 7;
         tip.style.left = left + "px";
-        tip.style.top = (above < 4 ? rect.bottom + 7 : above) + "px";
+        const header = mobile ? panel.closest(".workspace-leaf-content")?.querySelector(".view-header") : null;
+        const safeTop = header ? header.getBoundingClientRect().bottom + 4 : 4;
+        tip.style.top = (above < safeTop ? rect.bottom + 7 : above) + "px";
       };
-      cell.addEventListener("mouseenter", showTip);
-      cell.addEventListener("mouseleave", hideTip);
-      cell.addEventListener("focus", showTip);
-      cell.addEventListener("blur", hideTip);
-      cell.addEventListener("keydown", (event) => {
-        if (event.key === "Escape") hideTip();
-      });
-      cell.addEventListener("click", () => {
+      const openDay = () => {
         hideTip();
         if (day.dailyFile) this.plugin.openFile(day.dailyFile);
         else if (day.isToday) this.plugin.openToday();
+      };
+      if (mobile) {
+        cell.addEventListener("click", (event) => {
+          if (activeCell === cell && lastTap !== null && event.timeStamp - lastTap <= 350) {
+            openDay();
+            return;
+          }
+          showTip();
+          lastTap = event.timeStamp;
+        });
+      } else {
+        cell.addEventListener("mouseenter", showTip);
+        cell.addEventListener("mouseleave", hideTip);
+        cell.addEventListener("focus", showTip);
+        cell.addEventListener("click", openDay);
+      }
+      cell.addEventListener("blur", hideTip);
+      cell.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") hideTip();
       });
     });
     const legend = el(body, "div", "ad-heat-legend");

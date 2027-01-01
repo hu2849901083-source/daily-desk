@@ -41,3 +41,58 @@ for (const lang of ['zh', 'en']) {
     assert.deepEqual(h.errors, []);
   });
 }
+
+test('mobile controls stay hidden until both the finger and momentum stop', async () => {
+  const h = await createHarness('zh', {}, {}, true);
+  const root = h.view.contentEl;
+  const listeners = new Map();
+  const cleanup = [];
+  const timers = new Map();
+  let id = 0;
+  h.view.registerDomEvent = (target, type, listener) => {
+    assert.equal(target, root);
+    listeners.set(type, listener);
+  };
+  h.view.register = cb => cleanup.push(cb);
+  h.view.registerEvent = () => {};
+  h.plugin.app.workspace.on = (name, callback) => {
+    assert.equal(name, 'active-leaf-change');
+    listeners.set(name, callback);
+  };
+  h.window.setTimeout = (callback, ms) => {
+    assert.equal(ms, 200);
+    timers.set(++id, callback);
+    return id;
+  };
+  h.window.clearTimeout = timer => timers.delete(timer);
+  h.view.bindMobileBars();
+  const hidden = () => root.classList.contains('ad-is-scrolling');
+  const scroll = listeners.get('scroll');
+  const chart = root.createDiv();
+  scroll({ target: chart });
+  assert.equal(hidden(), false);
+  listeners.get('touchstart')();
+  assert.equal(hidden(), false);
+  scroll({ target: chart });
+  assert.equal(hidden(), true);
+  assert.equal(timers.size, 0);
+  listeners.get('touchend')({ touches: [] });
+  const pending = id;
+  scroll({ target: root });
+  assert.ok(!timers.has(pending));
+  assert.equal(timers.size, 1);
+  assert.equal(hidden(), true);
+  timers.get(id)();
+  assert.equal(hidden(), false);
+  scroll({ target: root });
+  listeners.get('active-leaf-change')();
+  assert.equal(hidden(), false);
+  assert.equal(timers.size, 0);
+  listeners.get('touchstart')();
+  scroll({ target: root });
+  listeners.get('touchcancel')({ touches: [] });
+  assert.equal(timers.size, 1);
+  cleanup.forEach(fn => fn());
+  assert.equal(hidden(), false);
+  assert.equal(timers.size, 0);
+});

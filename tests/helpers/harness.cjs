@@ -147,6 +147,6 @@ async function createHarness(code = 'en', saved = {}, notes = {}, mobile = false
   await plugin.onload();
   const view = plugin.viewFactory({});
   plugin.views.add(view);
-  return { plugin, view, document, errors, sources, setLanguage(value) { language = value; } };
+  return { plugin, view, document, window: fakeWindow, errors, sources, setLanguage(value) { language = value; } };
 }
 module.exports = { createHarness };

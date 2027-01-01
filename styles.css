@@ -3848,8 +3848,144 @@
  .ad-bookcloth .ad-cover .ad-system-spectrum.style-mirror i {height:26px}
 }
 
+/* Touch heatmap: keep weekdays fixed while month labels and weeks pan together. */
+.ad-bookcloth .ad-heatmap-plot {
+  container-type: inline-size;
+  --weekday-width: 16px;
+  --day-size: clamp(38px, (100cqw - var(--weekday-width) - 8px) / 7, 44px);
+  display: grid;
+  grid-template-columns: var(--weekday-width) minmax(0, 1fr);
+  align-items: end;
+  column-gap: 8px;
+  margin-top: 8px;
+}
+.alex-desk-root[data-language="en"] .ad-heatmap-plot { --weekday-width: 28px; }
+.ad-bookcloth .ad-heatmap-panel .ad-heatmap-plot .ad-heatmap-chart {
+  display: block;
+  grid-area: 1 / 2;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  touch-action: manipulation;
+}
+.ad-bookcloth .ad-heatmap-plot .ad-heatmap-chart::-webkit-scrollbar { display: none; }
+.ad-bookcloth .ad-heatmap-panel .ad-heatmap-plot :is(.ad-heatmap-months, .ad-heatmap-grid) {
+  grid-template-columns: repeat(var(--weeks), var(--day-size));
+  width: max-content;
+  min-width: 0;
+  gap: 0;
+  padding: 0;
+}
+.ad-bookcloth .ad-heatmap-plot .ad-heatmap-months {
+  line-height: 24px;
+  font-size: 12px;
+  overflow: hidden;
+}
+.ad-bookcloth .ad-heatmap-plot .ad-heatmap-months span { padding-inline-start: 3px; }
+.ad-bookcloth .ad-heatmap-panel .ad-heatmap-plot :is(.ad-heatmap-weekdays, .ad-heatmap-grid) {
+  grid-template-rows: repeat(7, var(--day-size));
+  gap: 0;
+  padding: 0;
+}
+.ad-bookcloth .ad-heatmap-plot .ad-heatmap-weekdays {
+  grid-area: 1 / 1;
+  font-size: 12px;
+  text-align: center;
+}
+.ad-bookcloth .ad-heatmap-plot .ad-heatmap-grid button.ad-heat-cell {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  aspect-ratio: 1;
+  border: 3px solid transparent;
+  border-radius: 8px;
+  background-clip: padding-box !important;
+  touch-action: manipulation;
+  transform: none;
+  scale: 1;
+  outline-offset: -2px;
+}
+.ad-bookcloth .ad-heatmap-plot .ad-heatmap-grid button.ad-heat-cell.heat-0 { box-shadow: none; }
+.ad-bookcloth .ad-heatmap-plot .ad-heatmap-grid button.ad-heat-cell.is-inspected {
+  outline: 2px solid var(--pine);
+  outline-offset: -2px;
+}
+
+/* Let the cloth reach the viewport edges under Obsidian's own floating controls. */
+.is-mobile .workspace-leaf-content[data-type="alex-desk-view"] {
+  --ad-safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --ad-bar-top: var(--view-header-top-offset, max(12px, var(--ad-safe-top)));
+  --ad-bar-height: var(--view-header-height, 44px);
+}
+.is-mobile .workspace-leaf-content[data-type="alex-desk-view"] > .view-content.alex-desk-root {
+  margin-top: 0;
+  flex: 1 1 0;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  scrollbar-gutter: auto;
+  scroll-padding-top: calc(var(--ad-bar-top) + var(--ad-bar-height) + 8px);
+}
+.is-mobile .workspace-leaf-content[data-type="alex-desk-view"] > .alex-desk-root::-webkit-scrollbar {
+  display: none;
+}
+.is-mobile .workspace-leaf-content[data-type="alex-desk-view"] > .view-header {
+  position: absolute;
+  inset: 0 0 auto;
+  margin-top: var(--ad-bar-top);
+  pointer-events: none;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  z-index: 8;
+}
+.is-mobile .workspace-leaf-content[data-type="alex-desk-view"] > .view-header :is(.clickable-icon, button, .view-action) {
+  pointer-events: auto;
+}
+.is-mobile .workspace-leaf-content[data-type="alex-desk-view"]::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(1.5 * var(--ad-safe-top));
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--background-primary) 68%, transparent), transparent);
+  pointer-events: none;
+  z-index: 7;
+}
+.is-mobile .workspace-leaf-content[data-type="alex-desk-view"] .ad-cover .ad-greeting .ad-greeting-tools {
+  top: var(--ad-bar-top);
+  right: max(12px, var(--safe-area-inset-right, 0px));
+  max-width: calc(100% - 92px);
+}
+
+/* The native dock is outside the leaf. Only a scrolling Daily Desk can hide it. */
+.is-mobile .workspace-leaf-content[data-type="alex-desk-view"] > .view-header .view-header-left,
+.is-mobile .app-container:has(.workspace-leaf.mod-active .alex-desk-root) > .mobile-navbar {
+  transition: opacity .18s ease-out, translate .18s ease-out, transform .3s ease-out, margin-bottom .25s ease-in-out;
+}
+.is-mobile .workspace-leaf-content[data-type="alex-desk-view"]:has(> .ad-is-scrolling) > .view-header .view-header-left,
+.is-mobile .app-container:has(.alex-desk-root.ad-is-scrolling) > .mobile-navbar {
+  opacity: 0;
+  translate: 0 var(--ad-hide-distance, -16px);
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity .12s ease-in, translate .14s ease-in, visibility 0s linear .14s;
+}
+.is-mobile .app-container:has(.alex-desk-root.ad-is-scrolling) > .mobile-navbar {
+  --ad-hide-distance: 100%;
+}
+.is-mobile .workspace-leaf-content[data-type="alex-desk-view"]:has(> .ad-is-scrolling) > .view-header .view-header-left .view-action {
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-mobile .workspace-leaf-content[data-type="alex-desk-view"] > .view-header .view-header-left,
+  .is-mobile .app-container:has(.workspace-leaf.mod-active .alex-desk-root) > .mobile-navbar {
+    transition: none;
+  }
+}
+
 /* Clear the floating menu above the navigation bar as well as the system inset. */
-/* Let the flex item shrink below the view header instead of extending past the screen. */
 .is-mobile .alex-desk-root.ad-bookcloth {
   min-height: 0;
   --ad-nav-clearance: calc(176px + env(safe-area-inset-bottom, 0px));
