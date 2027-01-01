@@ -3628,6 +3628,15 @@
  .ad-bookcloth .ad-cover .ad-system-spectrum.style-mirror i {height:26px}
 }
 
+/* The floating navigation bar overlaps the view above the system safe area. */
+.is-mobile .alex-desk-root.ad-bookcloth {
+  --ad-nav-clearance: calc(88px + env(safe-area-inset-bottom, 0px));
+  scroll-padding-bottom: var(--ad-nav-clearance);
+}
+.is-mobile .alex-desk-root.ad-bookcloth .ad-page {
+  padding-bottom: var(--ad-nav-clearance);
+}
+
 /* Touch devices retain the same materials with accessible controls. */
 @media (pointer:coarse) {
  .ad-bookcloth .ad-cover .ad-greeting-tools button.ad-tool-button {width:44px;height:44px}
