@@ -241,8 +241,26 @@ class AlexDeskView extends ItemView {
     this.deskClosed = false;
     this.plugin.views.add(this);
     this.contentEl.addClass("alex-desk-root");
-    if (Platform?.isMobile) this.bindMobileBars();
+    if (Platform?.isMobile) {
+      this.bindMobileBars();
+      this.bindMobileHeader();
+    }
     await this.render();
+  }
+  bindMobileHeader() {
+    const root = this.contentEl;
+    const header = root.closest(".workspace-leaf-content")?.querySelector(".view-header");
+    if (!header) return;
+    const align = () => {
+      const bounds = header.getBoundingClientRect();
+      const host = root.closest(".workspace-leaf-content").getBoundingClientRect();
+      if (bounds.height) root.style.setProperty("--ad-tools-top", Math.max(0, bounds.bottom - host.top) + 10 + "px");
+    };
+    const observer = new ResizeObserver(align);
+    observer.observe(header);
+    this.registerDomEvent(window, "resize", align);
+    this.register(() => observer.disconnect());
+    align();
   }
   bindMobileBars() {
     const root = this.contentEl;
@@ -2688,35 +2706,15 @@ class AlexDeskPlugin extends Plugin {
     this.app.workspace.setActiveLeaf(leaf, { focus: true });
     if (Platform?.isMobile) {
       this.mobileReturnCleanup?.();
-      const button = el(document.body, "button", "view-action clickable-icon mod-raised ad-mobile-return");
       const label = language() === "zh" ? "返回 Daily Desk" : "Back to Daily Desk";
+      const button = leaf.view?.addAction
+        ? leaf.view.addAction("house", label, () => {})
+        : el(document.body, "button", "view-action clickable-icon");
+      button.addClass("ad-mobile-return");
       button.setAttribute("aria-label", label);
       button.title = label;
       setIcon(button, "house");
-      const reference = Array.from(document.querySelectorAll(".sidebar-toggle-button.mod-left"))
-        .find(node => node.getBoundingClientRect().width > 0);
-      const align = () => {
-        if (!reference?.isConnected) return;
-        const rect = reference.getBoundingClientRect();
-        const style = getComputedStyle(reference);
-        button.style.top = rect.top + "px";
-        button.style.right = rect.left + "px";
-        button.style.width = rect.width + "px";
-        button.style.height = rect.height + "px";
-        for (const key of ["background", "border", "borderRadius", "boxShadow", "color"])
-          button.style[key] = style[key];
-      };
-      align();
-      window.addEventListener?.("resize", align);
-      window.visualViewport?.addEventListener("resize", align);
-      const observer = typeof ResizeObserver === "function" ? new ResizeObserver(align) : null;
-      if (reference) observer?.observe(reference);
-      this.mobileReturnCleanup = () => {
-        button.remove();
-        observer?.disconnect();
-        window.removeEventListener?.("resize", align);
-        window.visualViewport?.removeEventListener("resize", align);
-      };
+      this.mobileReturnCleanup = () => button.remove();
       this.mobileReturnButton = button;
       button.addEventListener("click", async () => {
         button.disabled = true;

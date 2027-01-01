@@ -4092,3 +4092,6 @@
 @media (prefers-reduced-motion:reduce) {
  .ad-bookcloth .ad-today-panel.is-singing .ad-robin::before {animation:none;}
 }
+
+.is-mobile .workspace-leaf-content[data-type="alex-desk-view"] .ad-cover .ad-greeting .ad-greeting-tools {top:var(--ad-tools-top,calc(var(--ad-bar-top) + var(--ad-bar-height) + 10px));}
+.is-mobile .view-actions .ad-mobile-return {position:relative;inset:auto;width:var(--icon-size,24px);height:var(--icon-size,24px);min-height:0;padding:var(--size-2-2,4px);border-radius:var(--clickable-icon-radius,4px);background:transparent;box-shadow:none;box-sizing:content-box;}
