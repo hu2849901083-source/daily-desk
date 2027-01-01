@@ -2644,6 +2644,13 @@
   font-size: .84em;
   border-radius: 13px;
 }
+/* Obsidian positions the Android calendar icon over the input's start edge. */
+.is-android .alex-desk-settings .ad-settings-group input[type="date"] {
+  padding-inline-start: calc(24px + 1em);
+}
+.is-android .alex-desk-settings .ad-settings-group input[type="date"]::-webkit-calendar-picker-indicator {
+  inset-inline: 12px auto;
+}
 .alex-desk-settings .ad-settings-group .setting-item-control textarea {
   min-height: 5.5em;
   field-sizing: content;
