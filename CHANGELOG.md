@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.12.5 — 2027-01-01
+
+- Leave room above the floating menu and navigation bar so both the local storage message and note count are visible at the end of the mobile dashboard.
+
+- 增加手机端页面底部的滚动余量，让“所有内容均保存在本地”和笔记总数都能滚到悬浮菜单和导航栏上方。
+
 ## 1.12.4 — 2027-01-01
 
 - On phones, scroll past the last statistics row to bring the figures, expanded details and footer above the floating navigation bar. The bottom spacing includes the device safe area.

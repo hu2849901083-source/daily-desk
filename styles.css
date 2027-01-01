@@ -3628,9 +3628,11 @@
  .ad-bookcloth .ad-cover .ad-system-spectrum.style-mirror i {height:26px}
 }
 
-/* The floating navigation bar overlaps the view above the system safe area. */
+/* Clear the floating menu above the navigation bar as well as the system inset. */
+/* Let the flex item shrink below the view header instead of extending past the screen. */
 .is-mobile .alex-desk-root.ad-bookcloth {
-  --ad-nav-clearance: calc(88px + env(safe-area-inset-bottom, 0px));
+  min-height: 0;
+  --ad-nav-clearance: calc(176px + env(safe-area-inset-bottom, 0px));
   scroll-padding-bottom: var(--ad-nav-clearance);
 }
 .is-mobile .alex-desk-root.ad-bookcloth .ad-page {
