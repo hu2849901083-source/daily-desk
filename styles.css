@@ -3387,7 +3387,24 @@
 }
 .ad-bookcloth .ad-page .ad-cover .ad-hero .ad-image-plate {
   bottom:clamp(61px,5.6cqw,86px);
-  background:rgba(24,20,15,.56)!important;
+  padding:6px 0;
+  background:transparent!important;
+  backdrop-filter:none;
+  opacity:.76!important;
+  transition:opacity .28s ease;
+  text-decoration:none;
+}
+.ad-bookcloth .ad-page .ad-cover .ad-hero .ad-image-plate :is(time,span,strong,svg) {
+  font:400 12px/1.5 var(--book);
+  letter-spacing:.035em;
+  text-shadow:0 1px 4px #100d09b3;
+}
+.ad-bookcloth .ad-page .ad-cover .ad-hero .ad-image-plate svg {
+  width:12px; height:12px; stroke-width:1.5;
+}
+.ad-bookcloth .ad-page .ad-cover .ad-hero .ad-image-plate:hover,
+.ad-bookcloth .ad-page .ad-cover .ad-hero-slide:focus-visible .ad-image-plate {
+  opacity:1!important;
 }
 .ad-bookcloth .ad-page .ad-cover .ad-hero .ad-carousel {bottom:clamp(60px,5.5cqw,85px)}
 
