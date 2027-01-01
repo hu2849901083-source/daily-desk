@@ -2543,6 +2543,141 @@
 .ad-solid-button { min-height: 38px; padding: 0 15px; border: 0; border-radius: 11px; background: var(--ad-text); color: var(--ad-bg); cursor: pointer; }
 .alex-desk-settings textarea { min-width: 330px; min-height: 100px; }
 .alex-desk-settings input[type="text"] { min-width: 280px; }
+
+/* Use Obsidian theme colors and keep long paths within the mobile sheet. */
+.alex-desk-settings .ad-settings-hint {
+  margin: 2px 6px 12px;
+  color: var(--text-muted);
+  font-size: .76em;
+  line-height: 1.45;
+}
+.alex-desk-settings .ad-settings-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 24px 4px 9px;
+  color: var(--text-normal);
+  font-size: .86em;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.alex-desk-settings .ad-settings-heading::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--background-modifier-border);
+}
+.alex-desk-settings .ad-settings-group {
+  min-width: 0;
+  padding: 0 16px;
+  margin-bottom: 12px;
+  border-radius: 20px;
+  background: var(--background-primary);
+}
+.alex-desk-settings .ad-settings-group .setting-item {
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  padding: 15px 0;
+  gap: 10px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+.alex-desk-settings .ad-settings-group .setting-item + .setting-item {
+  border-top: 1px solid var(--background-modifier-border);
+}
+.alex-desk-settings .ad-settings-group .setting-item:not(.mod-toggle) {
+  flex-direction: column;
+  align-items: stretch;
+}
+.alex-desk-settings .ad-settings-group .setting-item-info {
+  min-width: 0;
+  width: auto;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.alex-desk-settings .ad-settings-group .setting-item-name {
+  font-size: .9em;
+  font-weight: 550;
+  line-height: 1.35;
+}
+.alex-desk-settings .ad-settings-group .setting-item-description {
+  margin: 4px 0 0;
+  font-size: .74em;
+  line-height: 1.45;
+}
+.alex-desk-settings .ad-settings-group .setting-item-description:empty,
+.alex-desk-settings .ad-settings-group .setting-item-control:empty { display: none; }
+.alex-desk-settings .ad-settings-group .mod-toggle .setting-item-control {
+  flex: 0 0 auto;
+  width: auto;
+}
+.alex-desk-settings .ad-settings-group .mod-toggle .setting-item-info { flex: 1 1 0; }
+.alex-desk-settings .ad-metric-help {
+  padding-bottom: 10px;
+  color: var(--text-muted);
+  font-size: .75em;
+}
+.alex-desk-settings .ad-metric-help summary {
+  padding: 10px 0;
+  color: var(--text-accent);
+}
+.alex-desk-settings .ad-metric-help > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 5px 0;
+}
+.alex-desk-settings .ad-metric-help code {
+  overflow-wrap: anywhere;
+  color: var(--text-normal);
+}
+.alex-desk-settings .ad-settings-group .setting-item-control {
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 8px;
+}
+.alex-desk-settings .ad-settings-group .setting-item:not(.mod-toggle) .setting-item-control {
+  width: 100%;
+}
+.alex-desk-settings .ad-settings-group .setting-item-control :is(input[type="text"], input[type="date"], textarea, button, select:not(.is-measuring)) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  margin: 0;
+  font-size: .84em;
+  border-radius: 13px;
+}
+.alex-desk-settings .ad-settings-group .setting-item-control textarea {
+  min-height: 5.5em;
+  field-sizing: content;
+  max-height: 12em;
+  line-height: 1.4;
+  padding: 10px 12px;
+  overflow-wrap: anywhere;
+}
+.alex-desk-settings .ad-settings-group .setting-item-control input:is([type="range"], [type="color"]) {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.alex-desk-settings .ad-settings-group .extra-setting-button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+.alex-desk-settings .ad-settings-group .setting-item-control textarea[placeholder] { min-height: 6em; }
+.alex-desk-settings .ad-settings-group .ad-avatar-crop-setting {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 12px;
+  margin: 0 0 12px;
+}
+.alex-desk-settings .ad-settings-group .ad-avatar-crop-controls { width: 100%; }
+
 .ad-avatar-crop-setting {
   display: grid;
   grid-template-columns: 126px minmax(0, 1fr);

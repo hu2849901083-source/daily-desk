@@ -66,6 +66,15 @@ const DEFAULT_SETTINGS = {
   recentLimit: 4,
 };
 
+const METRIC_LABELS = {
+  notes: "全库笔记",
+  characters: "全库字数",
+  monthUpdates: "本月有改动笔记",
+  activeDays: "本月日记天数",
+  todayCharacters: "今日日记字数",
+  monthCharacters: "本月日记字数",
+};
+
 const PALETTES = new Set(["reading", "monochrome", "pink", "ocean"]);
 
 function el(parent, tag, cls = "", text = "") {
@@ -1481,13 +1490,25 @@ class AlexDeskSettingTab extends PluginSettingTab {
     containerEl.empty();
     containerEl.addClass("alex-desk-settings");
     containerEl.setAttribute("lang", locale());
-    new Setting(containerEl)
+    const mobile = Platform?.isMobile;
+    const group = (title) => {
+      if (!mobile) return containerEl;
+      el(containerEl, "h3", "ad-settings-heading", title);
+      return containerEl.createDiv({ cls: "ad-settings-group" });
+    };
+    const languageInfo = (parent) => new Setting(parent)
       .setName(t("界面语言"))
       .setDesc(t("自动跟随 Obsidian 的语言设置，重启后生效。当前支持简体中文和英文，其他语言显示英文。"));
-    containerEl.createEl("p", { text: t("主页只保留需要被看见的信息。全部数据均从本地仓库读取。") });
+    if (mobile) {
+      el(containerEl, "p", "ad-settings-hint", t("留空使用随语言切换的默认文案；自定义文字保持原样。"));
+    } else {
+      languageInfo(containerEl);
+      containerEl.createEl("p", { text: t("主页只保留需要被看见的信息。全部数据均从本地仓库读取。") });
+    }
 
-    this.text(t("称呼"), t("显示在主页问候中。"), "displayName");
-    new Setting(containerEl)
+    let section = group(t("个人资料"));
+    this.text(section, t("称呼"), t("显示在主页问候中。"), "displayName");
+    new Setting(section)
       .setName(t("头像"))
       .setDesc(this.plugin.settings.avatarPath || t("尚未选择头像；留空时显示名字首字。"))
       .addText((input) => input
@@ -1520,11 +1541,13 @@ class AlexDeskSettingTab extends PluginSettingTab {
           picker.addEventListener("cancel", cleanup, { once: true });
           picker.click();
         }));
-    this.renderAvatarCrop(containerEl);
-    this.text(t("每日提醒"), t("问候下方的一句话。"), "motto");
-    this.text(t("封面文案"), t("显示在横幅底部。"), "heroCaption");
+    this.renderAvatarCrop(section);
+    this.text(section, t("每日提醒"), t("问候下方的一句话。"), "motto");
 
-    new Setting(containerEl)
+    section = group(t("封面与外观"));
+    this.text(section, t("封面文案"), t("显示在横幅底部。"), "heroCaption");
+
+    new Setting(section)
       .setName(t("封面图片"))
       .setDesc(t("每行填写一张仓库内图片路径。"))
       .addTextArea((input) => input
@@ -1535,7 +1558,7 @@ class AlexDeskSettingTab extends PluginSettingTab {
           this.plugin.refreshViews();
         }));
 
-    new Setting(containerEl)
+    new Setting(section)
       .setName(t("自动轮播"))
       .addToggle((toggle) => toggle
         .setValue(this.plugin.settings.carouselEnabled)
@@ -1545,7 +1568,7 @@ class AlexDeskSettingTab extends PluginSettingTab {
           this.plugin.refreshViews();
         }));
 
-    new Setting(containerEl)
+    new Setting(section)
       .setName(t("轮播间隔"))
       .setDesc(t("3–30 秒。"))
       .addSlider((slider) => slider
@@ -1558,7 +1581,7 @@ class AlexDeskSettingTab extends PluginSettingTab {
           this.plugin.refreshViews();
         }));
 
-    new Setting(containerEl)
+    new Setting(section)
       .setName(t("封面自然游移"))
       .setDesc(t("图片仅做缓慢的上下取景，不再自动放大缩小。手动拖动后会记住该图片的位置。"))
       .addToggle((toggle) => toggle
@@ -1569,7 +1592,7 @@ class AlexDeskSettingTab extends PluginSettingTab {
           this.plugin.refreshViews();
         }));
 
-    new Setting(containerEl)
+    new Setting(section)
       .setName(t("重置封面取景"))
       .setDesc(t("清除所有图片的手动上下位置，恢复自然游移。"))
       .addButton((button) => button
@@ -1582,7 +1605,7 @@ class AlexDeskSettingTab extends PluginSettingTab {
         }));
 
     if (!Platform?.isMobile) {
-    new Setting(containerEl)
+    new Setting(section)
       .setName(t("系统音频频谱"))
       .setDesc(t("在横幅底部显示随系统声音跳动的音谱。Windows 直接读取本机扬声器峰值，不需要屏幕共享权限。"))
       .addToggle((toggle) => toggle
@@ -1604,7 +1627,7 @@ class AlexDeskSettingTab extends PluginSettingTab {
           this.plugin.refreshViews();
         }));
 
-    new Setting(containerEl)
+    new Setting(section)
       .setName(t("频谱颜色"))
       .setDesc(t("默认跟随当前配色主题；选择颜色后将固定使用自定义颜色。"))
       .addColorPicker((picker) => picker
@@ -1624,7 +1647,7 @@ class AlexDeskSettingTab extends PluginSettingTab {
           this.display();
         }));
 
-    new Setting(containerEl)
+    new Setting(section)
       .setName(t("频谱样式"))
       .setDesc(t("四种样式共用同一安全高度，不会与横幅文案重叠。"))
       .addDropdown((dropdown) => dropdown
@@ -1639,7 +1662,7 @@ class AlexDeskSettingTab extends PluginSettingTab {
           this.plugin.refreshViews();
         }));
 
-    new Setting(containerEl)
+    new Setting(section)
       .setName(t("音频响应阈值"))
       .setDesc(t("数值越低越灵敏、跳动越明显；数值越高越平缓。高度始终限制在频谱区域内。"))
       .addSlider((slider) => slider
@@ -1655,7 +1678,7 @@ class AlexDeskSettingTab extends PluginSettingTab {
 
     }
 
-    new Setting(containerEl)
+    new Setting(section)
       .setName(t("昼夜模式"))
       .setDesc(t("自动模式跟随 Obsidian。"))
       .addDropdown((dropdown) => dropdown
@@ -1669,16 +1692,39 @@ class AlexDeskSettingTab extends PluginSettingTab {
           this.plugin.refreshViews();
         }));
 
-    this.text(t("数据模块标题"), t("例如：知识概览、写作数据、我的沉淀。"), "insightsTitle");
-    this.text(
-      t("数据指标"),
-      t("用英文逗号分隔：notes（笔记数）、characters（总字数）、monthUpdates（本月更新）、activeDays（沉淀天数）、todayCharacters（今日字数）、monthCharacters（本月字数）。"),
-      "insightMetrics",
-    );
-    this.text(t("当下模块标题"), t("例如：当下、今日记录、此刻。"), "todayTitle");
-    this.text(t("人生模块标题"), t("显示在日期回看功能上方，例如：人生进度、时间漫游。"), "lifeProgressTitle");
-    this.text(t("人生模块圆形标记"), t("显示 1–2 个字，例如：人、忆、我。"), "lifeProgressMark");
-    new Setting(containerEl)
+    section = group(t("主页与统计"));
+    this.text(section, t("数据模块标题"), t("例如：知识概览、写作数据、我的沉淀。"), "insightsTitle");
+    const metrics = new Setting(section)
+      .setName(t("数据指标"))
+      .setDesc(mobile
+        ? t("按显示顺序填写指标名，用英文逗号分隔。")
+        : t("用英文逗号分隔：notes（笔记数）、characters（总字数）、monthUpdates（本月更新）、activeDays（沉淀天数）、todayCharacters（今日字数）、monthCharacters（本月字数）。"));
+    const keys = String(this.plugin.settings.insightMetrics || "");
+    const editMetrics = (input) => input
+      .setValue(mobile ? keys.replace(/,(?=\S)/g, ", ") : keys)
+      .onChange(async (value) => {
+        this.plugin.settings.insightMetrics = value.trim();
+        await this.plugin.saveSettings();
+        this.plugin.refreshViews();
+      });
+    if (mobile) {
+      metrics.addTextArea(editMetrics);
+      const help = el(section, "details", "ad-metric-help");
+      el(help, "summary", "", t("查看可用指标"));
+      for (const [key, label] of Object.entries(METRIC_LABELS)) {
+        const row = el(help, "div");
+        el(row, "code", "", key);
+        el(row, "span", "", t(label));
+      }
+    } else {
+      metrics.addText(editMetrics);
+    }
+    this.text(section, t("当下模块标题"), t("例如：当下、今日记录、此刻。"), "todayTitle");
+
+    section = group(t("人生进度"));
+    this.text(section, t("人生模块标题"), t("显示在日期回看功能上方，例如：人生进度、时间漫游。"), "lifeProgressTitle");
+    this.text(section, t("人生模块圆形标记"), t("显示 1–2 个字，例如：人、忆、我。"), "lifeProgressMark");
+    new Setting(section)
       .setName(t("圆形标记文字颜色"))
       .setDesc(t("只改变圆形标记内的文字；点击右侧重置按钮可恢复跟随当前主题。"))
       .addColorPicker((picker) => picker
@@ -1697,8 +1743,8 @@ class AlexDeskSettingTab extends PluginSettingTab {
           this.plugin.refreshViews();
           this.display();
         }));
-    this.text(t("圆形标记字体"), t("填写本机已安装字体的名称；默认使用苹方粗体，留空也会回到苹方。"), "lifeProgressMarkFont");
-    new Setting(containerEl)
+    this.text(section, t("圆形标记字体"), t("填写本机已安装字体的名称；默认使用苹方粗体，留空也会回到苹方。"), "lifeProgressMarkFont");
+    new Setting(section)
       .setName(t("出生日期"))
       .setDesc(t("用于显示已经走过的天数；只保存在本地插件设置中。"))
       .addText((input) => {
@@ -1711,8 +1757,10 @@ class AlexDeskSettingTab extends PluginSettingTab {
             this.plugin.refreshViews();
           });
       });
-    this.text(t("热力图标题"), t("例如：文字热力图、写作足迹、日记沉淀。"), "heatmapTitle");
-    new Setting(containerEl)
+
+    section = group(t("热力图与声音"));
+    this.text(section, t("热力图标题"), t("例如：文字热力图、写作足迹、日记沉淀。"), "heatmapTitle");
+    new Setting(section)
       .setName(t("热力图周数"))
       .setDesc(t("显示最近 12–52 周。"))
       .addSlider((slider) => slider
@@ -1724,7 +1772,8 @@ class AlexDeskSettingTab extends PluginSettingTab {
           await this.plugin.saveSettings();
           this.plugin.refreshViews();
         }));
-    new Setting(containerEl)
+
+    new Setting(section)
       .setName(language() === "zh" ? "桌面交互声音" : "Desk interaction sounds")
       .setDesc(t("回看过去日期时播放轻微的本地刻度声。"))
       .addToggle((toggle) => toggle
@@ -1733,7 +1782,7 @@ class AlexDeskSettingTab extends PluginSettingTab {
           this.plugin.settings.rediscoverySoundEnabled = value;
           await this.plugin.saveSettings();
         }));
-    new Setting(containerEl)
+    new Setting(section)
       .setName(t("滚轮声音音量"))
       .setDesc(t("声音只在操作日期滚轮时播放。"))
       .addSlider((slider) => slider
@@ -1746,8 +1795,10 @@ class AlexDeskSettingTab extends PluginSettingTab {
           this.plugin.settings.rediscoverySoundVolume = value;
           await this.plugin.saveSettings();
         }));
-    this.text(t("今日随笔文件夹"), "", "dailyFolder");
-    new Setting(containerEl)
+
+    section = group(t("笔记与待办"));
+    this.text(section, t("今日随笔文件夹"), "", "dailyFolder");
+    new Setting(section)
       .setName(t("待办拾取文件夹"))
       .setDesc(t("留空时扫描整个仓库；需要限制范围时，每行填写一个文件夹路径，也可以用英文逗号分隔。包含这些文件夹及其所有子文件夹。"))
       .addTextArea((input) => input
@@ -1759,7 +1810,8 @@ class AlexDeskSettingTab extends PluginSettingTab {
           this.plugin.refreshViews();
         }));
 
-    new Setting(containerEl)
+    section = group(t("通用设置"));
+    new Setting(section)
       .setName(t("启动时打开主页"))
       .addToggle((toggle) => toggle
         .setValue(this.plugin.settings.autoOpen)
@@ -1767,13 +1819,18 @@ class AlexDeskSettingTab extends PluginSettingTab {
           this.plugin.settings.autoOpen = value;
           await this.plugin.saveSettings();
         }));
+    if (mobile) {
+      languageInfo(section);
+      el(containerEl, "p", "ad-settings-hint", t("主页只保留需要被看见的信息。全部数据均从本地仓库读取。"));
+    }
   }
 
-  text(name, desc, key) {
+  text(parent, name, desc, key) {
     const localized = Object.hasOwn(defaultText, key);
-    new Setting(this.containerEl)
+    const showHint = localized && !Platform?.isMobile;
+    new Setting(parent)
       .setName(name)
-      .setDesc(localized ? `${desc} ${t("留空使用随语言切换的默认文案；自定义文字保持原样。")}` : desc)
+      .setDesc(showHint ? `${desc} ${t("留空使用随语言切换的默认文案；自定义文字保持原样。")}` : desc)
       .addText((input) => input
         .setPlaceholder(localized ? t(defaultText[key]) : "")
         .setValue(String(this.plugin.settings[key] || ""))
@@ -2273,21 +2330,21 @@ class AlexDeskPlugin extends Plugin {
     const insightMetrics = {
       notes: {
         icon: "file-text",
-        label: t("全库笔记"),
+        label: t(METRIC_LABELS.notes),
         value: allFiles.length,
         detailTitle: t("构成笔记总数的最近文件"),
         items: byModified.map((entry) => sourceItem(entry, t("更新于 {0}", formatDate(window.moment(entry.file.stat.mtime), "updated")))),
       },
       characters: {
         icon: "text",
-        label: t("全库字数"),
+        label: t(METRIC_LABELS.characters),
         value: totalCharacters,
         detailTitle: t("字数最多的笔记"),
         items: byCharacters.map((entry) => sourceItem(entry, t("{0} 字", compactNumber(entry.characters)))),
       },
       monthUpdates: {
         icon: "calendar-days",
-        label: t("本月有改动笔记"),
+        label: t(METRIC_LABELS.monthUpdates),
         value: monthUpdates,
         detailTitle: t("本月更新过的笔记"),
         items: monthEntries
@@ -2296,7 +2353,7 @@ class AlexDeskPlugin extends Plugin {
       },
       activeDays: {
         icon: "flame",
-        label: t("本月日记天数"),
+        label: t(METRIC_LABELS.activeDays),
         value: currentMonthDaily.length,
         detailTitle: t("本月写下文字的日记"),
         items: currentMonthDaily
@@ -2305,14 +2362,14 @@ class AlexDeskPlugin extends Plugin {
       },
       todayCharacters: {
         icon: "pen-line",
-        label: t("今日日记字数"),
+        label: t(METRIC_LABELS.todayCharacters),
         value: todayCharacters,
         detailTitle: t("今天的文字"),
         items: todayFile ? [sourceItem({ file: todayFile }, t("{0} 字", compactNumber(todayCharacters)))] : [],
       },
       monthCharacters: {
         icon: "chart-no-axes-column",
-        label: t("本月日记字数"),
+        label: t(METRIC_LABELS.monthCharacters),
         value: monthCharacters,
         detailTitle: t("本月每日文字"),
         items: currentMonthDaily

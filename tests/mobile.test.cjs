@@ -25,3 +25,19 @@ test('mobile note opens expose a return action that clears after returning',asyn
  assert.ok(returned);
  assert.equal(h.document.querySelector('.ad-mobile-return'),null);
 });
+
+for (const lang of ['zh', 'en']) {
+  test(lang + ' mobile settings retain every control across rerenders', async () => {
+    const h = await createHarness(lang, { insightMetrics: 'notes,activeDays' }, {}, true);
+    const tab = h.plugin.settingTab;
+    tab.display();
+    tab.display();
+    const root = tab.containerEl;
+    assert.equal(root.querySelectorAll('.ad-settings-group .setting-item').length, 26);
+    assert.equal(root.querySelectorAll('.ad-metric-help code').length, 6);
+    assert.ok(root.querySelector('.ad-settings-group input[type="date"]'));
+    assert.equal(root.querySelector('.ad-settings-heading').textContent, lang === 'zh' ? '个人资料' : 'Profile');
+    assert.equal(h.plugin.settings.insightMetrics, 'notes,activeDays');
+    assert.deepEqual(h.errors, []);
+  });
+}

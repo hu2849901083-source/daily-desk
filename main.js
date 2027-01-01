@@ -117,6 +117,12 @@ var require_i18n = __commonJS({
       "\u8FD8\u6CA1\u6709\u6700\u8FD1\u5B8C\u6210\u7684\u4E8B\u9879": "No recently completed tasks yet",
       "\u4ECA\u5929\u5DF2\u7ECF\u7559\u4E0B\u4E86\u4E00\u4E9B\u6587\u5B57\u3002": "You have already written something today.",
       "\u4E3B\u9875\u53EA\u4FDD\u7559\u9700\u8981\u88AB\u770B\u89C1\u7684\u4FE1\u606F\u3002\u5168\u90E8\u6570\u636E\u5747\u4ECE\u672C\u5730\u4ED3\u5E93\u8BFB\u53D6\u3002": "A home for what matters. All data is read from your local vault.",
+      "\u4E2A\u4EBA\u8D44\u6599": "Profile",
+      "\u5C01\u9762\u4E0E\u5916\u89C2": "Cover and appearance",
+      "\u4E3B\u9875\u4E0E\u7EDF\u8BA1": "Home and statistics",
+      "\u70ED\u529B\u56FE\u4E0E\u58F0\u97F3": "Heatmap and sound",
+      "\u7B14\u8BB0\u4E0E\u5F85\u529E": "Notes and tasks",
+      "\u901A\u7528\u8BBE\u7F6E": "General",
       "\u754C\u9762\u8BED\u8A00": "Interface language",
       "\u81EA\u52A8\u8DDF\u968F Obsidian \u7684\u8BED\u8A00\u8BBE\u7F6E\uFF0C\u91CD\u542F\u540E\u751F\u6548\u3002\u5F53\u524D\u652F\u6301\u7B80\u4F53\u4E2D\u6587\u548C\u82F1\u6587\uFF0C\u5176\u4ED6\u8BED\u8A00\u663E\u793A\u82F1\u6587\u3002": "Follows Obsidian's language after restart. Simplified Chinese and English are supported; other languages use English.",
       "\u7559\u7A7A\u4F7F\u7528\u968F\u8BED\u8A00\u5207\u6362\u7684\u9ED8\u8BA4\u6587\u6848\uFF1B\u81EA\u5B9A\u4E49\u6587\u5B57\u4FDD\u6301\u539F\u6837\u3002": "Leave blank for a language-aware default. Custom text is kept exactly as entered.",
@@ -162,6 +168,8 @@ var require_i18n = __commonJS({
       "\u9ED1\u591C": "Dark",
       "\u6570\u636E\u6A21\u5757\u6807\u9898": "Overview title",
       "\u4F8B\u5982\uFF1A\u77E5\u8BC6\u6982\u89C8\u3001\u5199\u4F5C\u6570\u636E\u3001\u6211\u7684\u6C89\u6DC0\u3002": "For example: Vault overview, Writing stats, My collection.",
+      "\u6309\u663E\u793A\u987A\u5E8F\u586B\u5199\u6307\u6807\u540D\uFF0C\u7528\u82F1\u6587\u9017\u53F7\u5206\u9694\u3002": "Enter keys in display order, separated by commas.",
+      "\u67E5\u770B\u53EF\u7528\u6307\u6807": "Available metrics",
       "\u6570\u636E\u6307\u6807": "Overview metrics",
       "\u7528\u82F1\u6587\u9017\u53F7\u5206\u9694\uFF1Anotes\uFF08\u7B14\u8BB0\u6570\uFF09\u3001characters\uFF08\u603B\u5B57\u6570\uFF09\u3001monthUpdates\uFF08\u672C\u6708\u66F4\u65B0\uFF09\u3001activeDays\uFF08\u6C89\u6DC0\u5929\u6570\uFF09\u3001todayCharacters\uFF08\u4ECA\u65E5\u5B57\u6570\uFF09\u3001monthCharacters\uFF08\u672C\u6708\u5B57\u6570\uFF09\u3002": "Comma-separated keys: notes (note count), characters (total characters), monthUpdates (updated this month), activeDays (journal days this month), todayCharacters (today's characters), monthCharacters (this month's characters).",
       "\u5F53\u4E0B\u6A21\u5757\u6807\u9898": "Today section title",
@@ -3865,6 +3873,14 @@ var DEFAULT_SETTINGS = {
   taskFolders: "",
   recentLimit: 4
 };
+var METRIC_LABELS = {
+  notes: "\u5168\u5E93\u7B14\u8BB0",
+  characters: "\u5168\u5E93\u5B57\u6570",
+  monthUpdates: "\u672C\u6708\u6709\u6539\u52A8\u7B14\u8BB0",
+  activeDays: "\u672C\u6708\u65E5\u8BB0\u5929\u6570",
+  todayCharacters: "\u4ECA\u65E5\u65E5\u8BB0\u5B57\u6570",
+  monthCharacters: "\u672C\u6708\u65E5\u8BB0\u5B57\u6570"
+};
 var PALETTES = /* @__PURE__ */ new Set(["reading", "monochrome", "pink", "ocean"]);
 function el(parent, tag, cls = "", text = "") {
   return parent.createEl(tag, { cls, text });
@@ -5290,10 +5306,22 @@ var AlexDeskSettingTab = class extends PluginSettingTab {
     containerEl.empty();
     containerEl.addClass("alex-desk-settings");
     containerEl.setAttribute("lang", locale());
-    new Setting(containerEl).setName(t("\u754C\u9762\u8BED\u8A00")).setDesc(t("\u81EA\u52A8\u8DDF\u968F Obsidian \u7684\u8BED\u8A00\u8BBE\u7F6E\uFF0C\u91CD\u542F\u540E\u751F\u6548\u3002\u5F53\u524D\u652F\u6301\u7B80\u4F53\u4E2D\u6587\u548C\u82F1\u6587\uFF0C\u5176\u4ED6\u8BED\u8A00\u663E\u793A\u82F1\u6587\u3002"));
-    containerEl.createEl("p", { text: t("\u4E3B\u9875\u53EA\u4FDD\u7559\u9700\u8981\u88AB\u770B\u89C1\u7684\u4FE1\u606F\u3002\u5168\u90E8\u6570\u636E\u5747\u4ECE\u672C\u5730\u4ED3\u5E93\u8BFB\u53D6\u3002") });
-    this.text(t("\u79F0\u547C"), t("\u663E\u793A\u5728\u4E3B\u9875\u95EE\u5019\u4E2D\u3002"), "displayName");
-    new Setting(containerEl).setName(t("\u5934\u50CF")).setDesc(this.plugin.settings.avatarPath || t("\u5C1A\u672A\u9009\u62E9\u5934\u50CF\uFF1B\u7559\u7A7A\u65F6\u663E\u793A\u540D\u5B57\u9996\u5B57\u3002")).addText((input) => input.setPlaceholder("Image/alex-desk-avatar.png").setValue(this.plugin.settings.avatarPath || "").onChange(async (value) => {
+    const mobile = Platform?.isMobile;
+    const group = (title) => {
+      if (!mobile) return containerEl;
+      el(containerEl, "h3", "ad-settings-heading", title);
+      return containerEl.createDiv({ cls: "ad-settings-group" });
+    };
+    const languageInfo = (parent) => new Setting(parent).setName(t("\u754C\u9762\u8BED\u8A00")).setDesc(t("\u81EA\u52A8\u8DDF\u968F Obsidian \u7684\u8BED\u8A00\u8BBE\u7F6E\uFF0C\u91CD\u542F\u540E\u751F\u6548\u3002\u5F53\u524D\u652F\u6301\u7B80\u4F53\u4E2D\u6587\u548C\u82F1\u6587\uFF0C\u5176\u4ED6\u8BED\u8A00\u663E\u793A\u82F1\u6587\u3002"));
+    if (mobile) {
+      el(containerEl, "p", "ad-settings-hint", t("\u7559\u7A7A\u4F7F\u7528\u968F\u8BED\u8A00\u5207\u6362\u7684\u9ED8\u8BA4\u6587\u6848\uFF1B\u81EA\u5B9A\u4E49\u6587\u5B57\u4FDD\u6301\u539F\u6837\u3002"));
+    } else {
+      languageInfo(containerEl);
+      containerEl.createEl("p", { text: t("\u4E3B\u9875\u53EA\u4FDD\u7559\u9700\u8981\u88AB\u770B\u89C1\u7684\u4FE1\u606F\u3002\u5168\u90E8\u6570\u636E\u5747\u4ECE\u672C\u5730\u4ED3\u5E93\u8BFB\u53D6\u3002") });
+    }
+    let section = group(t("\u4E2A\u4EBA\u8D44\u6599"));
+    this.text(section, t("\u79F0\u547C"), t("\u663E\u793A\u5728\u4E3B\u9875\u95EE\u5019\u4E2D\u3002"), "displayName");
+    new Setting(section).setName(t("\u5934\u50CF")).setDesc(this.plugin.settings.avatarPath || t("\u5C1A\u672A\u9009\u62E9\u5934\u50CF\uFF1B\u7559\u7A7A\u65F6\u663E\u793A\u540D\u5B57\u9996\u5B57\u3002")).addText((input) => input.setPlaceholder("Image/alex-desk-avatar.png").setValue(this.plugin.settings.avatarPath || "").onChange(async (value) => {
       this.plugin.settings.avatarPath = value.trim();
       await this.plugin.saveSettings();
       this.plugin.refreshViews();
@@ -5317,37 +5345,38 @@ var AlexDeskSettingTab = class extends PluginSettingTab {
       picker.addEventListener("cancel", cleanup, { once: true });
       picker.click();
     }));
-    this.renderAvatarCrop(containerEl);
-    this.text(t("\u6BCF\u65E5\u63D0\u9192"), t("\u95EE\u5019\u4E0B\u65B9\u7684\u4E00\u53E5\u8BDD\u3002"), "motto");
-    this.text(t("\u5C01\u9762\u6587\u6848"), t("\u663E\u793A\u5728\u6A2A\u5E45\u5E95\u90E8\u3002"), "heroCaption");
-    new Setting(containerEl).setName(t("\u5C01\u9762\u56FE\u7247")).setDesc(t("\u6BCF\u884C\u586B\u5199\u4E00\u5F20\u4ED3\u5E93\u5185\u56FE\u7247\u8DEF\u5F84\u3002")).addTextArea((input) => input.setValue(this.plugin.settings.heroImages || "").onChange(async (value) => {
+    this.renderAvatarCrop(section);
+    this.text(section, t("\u6BCF\u65E5\u63D0\u9192"), t("\u95EE\u5019\u4E0B\u65B9\u7684\u4E00\u53E5\u8BDD\u3002"), "motto");
+    section = group(t("\u5C01\u9762\u4E0E\u5916\u89C2"));
+    this.text(section, t("\u5C01\u9762\u6587\u6848"), t("\u663E\u793A\u5728\u6A2A\u5E45\u5E95\u90E8\u3002"), "heroCaption");
+    new Setting(section).setName(t("\u5C01\u9762\u56FE\u7247")).setDesc(t("\u6BCF\u884C\u586B\u5199\u4E00\u5F20\u4ED3\u5E93\u5185\u56FE\u7247\u8DEF\u5F84\u3002")).addTextArea((input) => input.setValue(this.plugin.settings.heroImages || "").onChange(async (value) => {
       this.plugin.settings.heroImages = value;
       await this.plugin.saveSettings();
       this.plugin.refreshViews();
     }));
-    new Setting(containerEl).setName(t("\u81EA\u52A8\u8F6E\u64AD")).addToggle((toggle) => toggle.setValue(this.plugin.settings.carouselEnabled).onChange(async (value) => {
+    new Setting(section).setName(t("\u81EA\u52A8\u8F6E\u64AD")).addToggle((toggle) => toggle.setValue(this.plugin.settings.carouselEnabled).onChange(async (value) => {
       this.plugin.settings.carouselEnabled = value;
       await this.plugin.saveSettings();
       this.plugin.refreshViews();
     }));
-    new Setting(containerEl).setName(t("\u8F6E\u64AD\u95F4\u9694")).setDesc(t("3\u201330 \u79D2\u3002")).addSlider((slider) => slider.setLimits(3, 30, 1).setDynamicTooltip().setValue(Number(this.plugin.settings.carouselSeconds) || 8).onChange(async (value) => {
+    new Setting(section).setName(t("\u8F6E\u64AD\u95F4\u9694")).setDesc(t("3\u201330 \u79D2\u3002")).addSlider((slider) => slider.setLimits(3, 30, 1).setDynamicTooltip().setValue(Number(this.plugin.settings.carouselSeconds) || 8).onChange(async (value) => {
       this.plugin.settings.carouselSeconds = value;
       await this.plugin.saveSettings();
       this.plugin.refreshViews();
     }));
-    new Setting(containerEl).setName(t("\u5C01\u9762\u81EA\u7136\u6E38\u79FB")).setDesc(t("\u56FE\u7247\u4EC5\u505A\u7F13\u6162\u7684\u4E0A\u4E0B\u53D6\u666F\uFF0C\u4E0D\u518D\u81EA\u52A8\u653E\u5927\u7F29\u5C0F\u3002\u624B\u52A8\u62D6\u52A8\u540E\u4F1A\u8BB0\u4F4F\u8BE5\u56FE\u7247\u7684\u4F4D\u7F6E\u3002")).addToggle((toggle) => toggle.setValue(this.plugin.settings.heroAutoPan !== false).onChange(async (value) => {
+    new Setting(section).setName(t("\u5C01\u9762\u81EA\u7136\u6E38\u79FB")).setDesc(t("\u56FE\u7247\u4EC5\u505A\u7F13\u6162\u7684\u4E0A\u4E0B\u53D6\u666F\uFF0C\u4E0D\u518D\u81EA\u52A8\u653E\u5927\u7F29\u5C0F\u3002\u624B\u52A8\u62D6\u52A8\u540E\u4F1A\u8BB0\u4F4F\u8BE5\u56FE\u7247\u7684\u4F4D\u7F6E\u3002")).addToggle((toggle) => toggle.setValue(this.plugin.settings.heroAutoPan !== false).onChange(async (value) => {
       this.plugin.settings.heroAutoPan = value;
       await this.plugin.saveSettings();
       this.plugin.refreshViews();
     }));
-    new Setting(containerEl).setName(t("\u91CD\u7F6E\u5C01\u9762\u53D6\u666F")).setDesc(t("\u6E05\u9664\u6240\u6709\u56FE\u7247\u7684\u624B\u52A8\u4E0A\u4E0B\u4F4D\u7F6E\uFF0C\u6062\u590D\u81EA\u7136\u6E38\u79FB\u3002")).addButton((button) => button.setButtonText(t("\u6062\u590D\u9ED8\u8BA4")).onClick(async () => {
+    new Setting(section).setName(t("\u91CD\u7F6E\u5C01\u9762\u53D6\u666F")).setDesc(t("\u6E05\u9664\u6240\u6709\u56FE\u7247\u7684\u624B\u52A8\u4E0A\u4E0B\u4F4D\u7F6E\uFF0C\u6062\u590D\u81EA\u7136\u6E38\u79FB\u3002")).addButton((button) => button.setButtonText(t("\u6062\u590D\u9ED8\u8BA4")).onClick(async () => {
       this.plugin.settings.heroImagePositions = {};
       await this.plugin.saveSettings();
       this.plugin.refreshViews();
       new Notice(t("\u5C01\u9762\u53D6\u666F\u4F4D\u7F6E\u5DF2\u91CD\u7F6E\u3002"));
     }));
     if (!Platform?.isMobile) {
-      new Setting(containerEl).setName(t("\u7CFB\u7EDF\u97F3\u9891\u9891\u8C31")).setDesc(t("\u5728\u6A2A\u5E45\u5E95\u90E8\u663E\u793A\u968F\u7CFB\u7EDF\u58F0\u97F3\u8DF3\u52A8\u7684\u97F3\u8C31\u3002Windows \u76F4\u63A5\u8BFB\u53D6\u672C\u673A\u626C\u58F0\u5668\u5CF0\u503C\uFF0C\u4E0D\u9700\u8981\u5C4F\u5E55\u5171\u4EAB\u6743\u9650\u3002")).addToggle((toggle) => toggle.setValue(this.plugin.settings.systemSpectrumEnabled === true).onChange(async (value) => {
+      new Setting(section).setName(t("\u7CFB\u7EDF\u97F3\u9891\u9891\u8C31")).setDesc(t("\u5728\u6A2A\u5E45\u5E95\u90E8\u663E\u793A\u968F\u7CFB\u7EDF\u58F0\u97F3\u8DF3\u52A8\u7684\u97F3\u8C31\u3002Windows \u76F4\u63A5\u8BFB\u53D6\u672C\u673A\u626C\u58F0\u5668\u5CF0\u503C\uFF0C\u4E0D\u9700\u8981\u5C4F\u5E55\u5171\u4EAB\u6743\u9650\u3002")).addToggle((toggle) => toggle.setValue(this.plugin.settings.systemSpectrumEnabled === true).onChange(async (value) => {
         this.plugin.settings.systemSpectrumEnabled = value;
         const connection = value ? this.plugin.startSystemAudioCapture(true) : Promise.resolve(false);
         if (!value) this.plugin.stopSystemAudioCapture();
@@ -5360,7 +5389,7 @@ var AlexDeskSettingTab = class extends PluginSettingTab {
         if (connected) new Notice(t("\u7CFB\u7EDF\u58F0\u97F3\u5DF2\u8FDE\u63A5\uFF0C\u64AD\u653E\u97F3\u4E50\u5373\u53EF\u770B\u5230\u9891\u8C31\u8DF3\u52A8\u3002"));
         this.plugin.refreshViews();
       }));
-      new Setting(containerEl).setName(t("\u9891\u8C31\u989C\u8272")).setDesc(t("\u9ED8\u8BA4\u8DDF\u968F\u5F53\u524D\u914D\u8272\u4E3B\u9898\uFF1B\u9009\u62E9\u989C\u8272\u540E\u5C06\u56FA\u5B9A\u4F7F\u7528\u81EA\u5B9A\u4E49\u989C\u8272\u3002")).addColorPicker((picker) => picker.setValue(this.plugin.settings.systemSpectrumColor || "#a85c45").onChange(async (value) => {
+      new Setting(section).setName(t("\u9891\u8C31\u989C\u8272")).setDesc(t("\u9ED8\u8BA4\u8DDF\u968F\u5F53\u524D\u914D\u8272\u4E3B\u9898\uFF1B\u9009\u62E9\u989C\u8272\u540E\u5C06\u56FA\u5B9A\u4F7F\u7528\u81EA\u5B9A\u4E49\u989C\u8272\u3002")).addColorPicker((picker) => picker.setValue(this.plugin.settings.systemSpectrumColor || "#a85c45").onChange(async (value) => {
         this.plugin.settings.systemSpectrumColor = value;
         await this.plugin.saveSettings();
         this.plugin.refreshViews();
@@ -5370,31 +5399,47 @@ var AlexDeskSettingTab = class extends PluginSettingTab {
         this.plugin.refreshViews();
         this.display();
       }));
-      new Setting(containerEl).setName(t("\u9891\u8C31\u6837\u5F0F")).setDesc(t("\u56DB\u79CD\u6837\u5F0F\u5171\u7528\u540C\u4E00\u5B89\u5168\u9AD8\u5EA6\uFF0C\u4E0D\u4F1A\u4E0E\u6A2A\u5E45\u6587\u6848\u91CD\u53E0\u3002")).addDropdown((dropdown) => dropdown.addOption("soft-bars", t("\u67D4\u5149\u97F3\u67F1")).addOption("mirror", t("\u955C\u50CF\u8109\u51B2")).addOption("dots", t("\u5706\u70B9\u58F0\u6CE2")).addOption("blocks", t("\u5206\u6BB5\u5747\u8861\u5668")).setValue(this.plugin.settings.systemSpectrumStyle || "soft-bars").onChange(async (value) => {
+      new Setting(section).setName(t("\u9891\u8C31\u6837\u5F0F")).setDesc(t("\u56DB\u79CD\u6837\u5F0F\u5171\u7528\u540C\u4E00\u5B89\u5168\u9AD8\u5EA6\uFF0C\u4E0D\u4F1A\u4E0E\u6A2A\u5E45\u6587\u6848\u91CD\u53E0\u3002")).addDropdown((dropdown) => dropdown.addOption("soft-bars", t("\u67D4\u5149\u97F3\u67F1")).addOption("mirror", t("\u955C\u50CF\u8109\u51B2")).addOption("dots", t("\u5706\u70B9\u58F0\u6CE2")).addOption("blocks", t("\u5206\u6BB5\u5747\u8861\u5668")).setValue(this.plugin.settings.systemSpectrumStyle || "soft-bars").onChange(async (value) => {
         this.plugin.settings.systemSpectrumStyle = value;
         await this.plugin.saveSettings();
         this.plugin.refreshViews();
       }));
-      new Setting(containerEl).setName(t("\u97F3\u9891\u54CD\u5E94\u9608\u503C")).setDesc(t("\u6570\u503C\u8D8A\u4F4E\u8D8A\u7075\u654F\u3001\u8DF3\u52A8\u8D8A\u660E\u663E\uFF1B\u6570\u503C\u8D8A\u9AD8\u8D8A\u5E73\u7F13\u3002\u9AD8\u5EA6\u59CB\u7EC8\u9650\u5236\u5728\u9891\u8C31\u533A\u57DF\u5185\u3002")).addSlider((slider) => slider.setLimits(0, 40, 1).setDynamicTooltip().setValue(Number.isFinite(Number(this.plugin.settings.systemSpectrumThreshold)) ? Number(this.plugin.settings.systemSpectrumThreshold) : 12).onChange(async (value) => {
+      new Setting(section).setName(t("\u97F3\u9891\u54CD\u5E94\u9608\u503C")).setDesc(t("\u6570\u503C\u8D8A\u4F4E\u8D8A\u7075\u654F\u3001\u8DF3\u52A8\u8D8A\u660E\u663E\uFF1B\u6570\u503C\u8D8A\u9AD8\u8D8A\u5E73\u7F13\u3002\u9AD8\u5EA6\u59CB\u7EC8\u9650\u5236\u5728\u9891\u8C31\u533A\u57DF\u5185\u3002")).addSlider((slider) => slider.setLimits(0, 40, 1).setDynamicTooltip().setValue(Number.isFinite(Number(this.plugin.settings.systemSpectrumThreshold)) ? Number(this.plugin.settings.systemSpectrumThreshold) : 12).onChange(async (value) => {
         this.plugin.settings.systemSpectrumThreshold = value;
         await this.plugin.saveSettings();
       }));
     }
-    new Setting(containerEl).setName(t("\u663C\u591C\u6A21\u5F0F")).setDesc(t("\u81EA\u52A8\u6A21\u5F0F\u8DDF\u968F Obsidian\u3002")).addDropdown((dropdown) => dropdown.addOption("auto", t("\u8DDF\u968F Obsidian")).addOption("day", t("\u767D\u5929")).addOption("night", t("\u9ED1\u591C")).setValue(this.plugin.settings.colorMode).onChange(async (value) => {
+    new Setting(section).setName(t("\u663C\u591C\u6A21\u5F0F")).setDesc(t("\u81EA\u52A8\u6A21\u5F0F\u8DDF\u968F Obsidian\u3002")).addDropdown((dropdown) => dropdown.addOption("auto", t("\u8DDF\u968F Obsidian")).addOption("day", t("\u767D\u5929")).addOption("night", t("\u9ED1\u591C")).setValue(this.plugin.settings.colorMode).onChange(async (value) => {
       this.plugin.settings.colorMode = value;
       await this.plugin.saveSettings();
       this.plugin.refreshViews();
     }));
-    this.text(t("\u6570\u636E\u6A21\u5757\u6807\u9898"), t("\u4F8B\u5982\uFF1A\u77E5\u8BC6\u6982\u89C8\u3001\u5199\u4F5C\u6570\u636E\u3001\u6211\u7684\u6C89\u6DC0\u3002"), "insightsTitle");
-    this.text(
-      t("\u6570\u636E\u6307\u6807"),
-      t("\u7528\u82F1\u6587\u9017\u53F7\u5206\u9694\uFF1Anotes\uFF08\u7B14\u8BB0\u6570\uFF09\u3001characters\uFF08\u603B\u5B57\u6570\uFF09\u3001monthUpdates\uFF08\u672C\u6708\u66F4\u65B0\uFF09\u3001activeDays\uFF08\u6C89\u6DC0\u5929\u6570\uFF09\u3001todayCharacters\uFF08\u4ECA\u65E5\u5B57\u6570\uFF09\u3001monthCharacters\uFF08\u672C\u6708\u5B57\u6570\uFF09\u3002"),
-      "insightMetrics"
-    );
-    this.text(t("\u5F53\u4E0B\u6A21\u5757\u6807\u9898"), t("\u4F8B\u5982\uFF1A\u5F53\u4E0B\u3001\u4ECA\u65E5\u8BB0\u5F55\u3001\u6B64\u523B\u3002"), "todayTitle");
-    this.text(t("\u4EBA\u751F\u6A21\u5757\u6807\u9898"), t("\u663E\u793A\u5728\u65E5\u671F\u56DE\u770B\u529F\u80FD\u4E0A\u65B9\uFF0C\u4F8B\u5982\uFF1A\u4EBA\u751F\u8FDB\u5EA6\u3001\u65F6\u95F4\u6F2B\u6E38\u3002"), "lifeProgressTitle");
-    this.text(t("\u4EBA\u751F\u6A21\u5757\u5706\u5F62\u6807\u8BB0"), t("\u663E\u793A 1\u20132 \u4E2A\u5B57\uFF0C\u4F8B\u5982\uFF1A\u4EBA\u3001\u5FC6\u3001\u6211\u3002"), "lifeProgressMark");
-    new Setting(containerEl).setName(t("\u5706\u5F62\u6807\u8BB0\u6587\u5B57\u989C\u8272")).setDesc(t("\u53EA\u6539\u53D8\u5706\u5F62\u6807\u8BB0\u5185\u7684\u6587\u5B57\uFF1B\u70B9\u51FB\u53F3\u4FA7\u91CD\u7F6E\u6309\u94AE\u53EF\u6062\u590D\u8DDF\u968F\u5F53\u524D\u4E3B\u9898\u3002")).addColorPicker((picker) => picker.setValue(this.plugin.settings.lifeProgressMarkColor || "#2f7187").onChange(async (value) => {
+    section = group(t("\u4E3B\u9875\u4E0E\u7EDF\u8BA1"));
+    this.text(section, t("\u6570\u636E\u6A21\u5757\u6807\u9898"), t("\u4F8B\u5982\uFF1A\u77E5\u8BC6\u6982\u89C8\u3001\u5199\u4F5C\u6570\u636E\u3001\u6211\u7684\u6C89\u6DC0\u3002"), "insightsTitle");
+    const metrics = new Setting(section).setName(t("\u6570\u636E\u6307\u6807")).setDesc(mobile ? t("\u6309\u663E\u793A\u987A\u5E8F\u586B\u5199\u6307\u6807\u540D\uFF0C\u7528\u82F1\u6587\u9017\u53F7\u5206\u9694\u3002") : t("\u7528\u82F1\u6587\u9017\u53F7\u5206\u9694\uFF1Anotes\uFF08\u7B14\u8BB0\u6570\uFF09\u3001characters\uFF08\u603B\u5B57\u6570\uFF09\u3001monthUpdates\uFF08\u672C\u6708\u66F4\u65B0\uFF09\u3001activeDays\uFF08\u6C89\u6DC0\u5929\u6570\uFF09\u3001todayCharacters\uFF08\u4ECA\u65E5\u5B57\u6570\uFF09\u3001monthCharacters\uFF08\u672C\u6708\u5B57\u6570\uFF09\u3002"));
+    const keys = String(this.plugin.settings.insightMetrics || "");
+    const editMetrics = (input) => input.setValue(mobile ? keys.replace(/,(?=\S)/g, ", ") : keys).onChange(async (value) => {
+      this.plugin.settings.insightMetrics = value.trim();
+      await this.plugin.saveSettings();
+      this.plugin.refreshViews();
+    });
+    if (mobile) {
+      metrics.addTextArea(editMetrics);
+      const help = el(section, "details", "ad-metric-help");
+      el(help, "summary", "", t("\u67E5\u770B\u53EF\u7528\u6307\u6807"));
+      for (const [key, label] of Object.entries(METRIC_LABELS)) {
+        const row = el(help, "div");
+        el(row, "code", "", key);
+        el(row, "span", "", t(label));
+      }
+    } else {
+      metrics.addText(editMetrics);
+    }
+    this.text(section, t("\u5F53\u4E0B\u6A21\u5757\u6807\u9898"), t("\u4F8B\u5982\uFF1A\u5F53\u4E0B\u3001\u4ECA\u65E5\u8BB0\u5F55\u3001\u6B64\u523B\u3002"), "todayTitle");
+    section = group(t("\u4EBA\u751F\u8FDB\u5EA6"));
+    this.text(section, t("\u4EBA\u751F\u6A21\u5757\u6807\u9898"), t("\u663E\u793A\u5728\u65E5\u671F\u56DE\u770B\u529F\u80FD\u4E0A\u65B9\uFF0C\u4F8B\u5982\uFF1A\u4EBA\u751F\u8FDB\u5EA6\u3001\u65F6\u95F4\u6F2B\u6E38\u3002"), "lifeProgressTitle");
+    this.text(section, t("\u4EBA\u751F\u6A21\u5757\u5706\u5F62\u6807\u8BB0"), t("\u663E\u793A 1\u20132 \u4E2A\u5B57\uFF0C\u4F8B\u5982\uFF1A\u4EBA\u3001\u5FC6\u3001\u6211\u3002"), "lifeProgressMark");
+    new Setting(section).setName(t("\u5706\u5F62\u6807\u8BB0\u6587\u5B57\u989C\u8272")).setDesc(t("\u53EA\u6539\u53D8\u5706\u5F62\u6807\u8BB0\u5185\u7684\u6587\u5B57\uFF1B\u70B9\u51FB\u53F3\u4FA7\u91CD\u7F6E\u6309\u94AE\u53EF\u6062\u590D\u8DDF\u968F\u5F53\u524D\u4E3B\u9898\u3002")).addColorPicker((picker) => picker.setValue(this.plugin.settings.lifeProgressMarkColor || "#2f7187").onChange(async (value) => {
       this.plugin.settings.lifeProgressMarkColor = value;
       await this.plugin.saveSettings();
       this.plugin.refreshViews();
@@ -5404,8 +5449,8 @@ var AlexDeskSettingTab = class extends PluginSettingTab {
       this.plugin.refreshViews();
       this.display();
     }));
-    this.text(t("\u5706\u5F62\u6807\u8BB0\u5B57\u4F53"), t("\u586B\u5199\u672C\u673A\u5DF2\u5B89\u88C5\u5B57\u4F53\u7684\u540D\u79F0\uFF1B\u9ED8\u8BA4\u4F7F\u7528\u82F9\u65B9\u7C97\u4F53\uFF0C\u7559\u7A7A\u4E5F\u4F1A\u56DE\u5230\u82F9\u65B9\u3002"), "lifeProgressMarkFont");
-    new Setting(containerEl).setName(t("\u51FA\u751F\u65E5\u671F")).setDesc(t("\u7528\u4E8E\u663E\u793A\u5DF2\u7ECF\u8D70\u8FC7\u7684\u5929\u6570\uFF1B\u53EA\u4FDD\u5B58\u5728\u672C\u5730\u63D2\u4EF6\u8BBE\u7F6E\u4E2D\u3002")).addText((input) => {
+    this.text(section, t("\u5706\u5F62\u6807\u8BB0\u5B57\u4F53"), t("\u586B\u5199\u672C\u673A\u5DF2\u5B89\u88C5\u5B57\u4F53\u7684\u540D\u79F0\uFF1B\u9ED8\u8BA4\u4F7F\u7528\u82F9\u65B9\u7C97\u4F53\uFF0C\u7559\u7A7A\u4E5F\u4F1A\u56DE\u5230\u82F9\u65B9\u3002"), "lifeProgressMarkFont");
+    new Setting(section).setName(t("\u51FA\u751F\u65E5\u671F")).setDesc(t("\u7528\u4E8E\u663E\u793A\u5DF2\u7ECF\u8D70\u8FC7\u7684\u5929\u6570\uFF1B\u53EA\u4FDD\u5B58\u5728\u672C\u5730\u63D2\u4EF6\u8BBE\u7F6E\u4E2D\u3002")).addText((input) => {
       input.inputEl.type = "date";
       input.setValue(this.plugin.settings.birthDate || "").onChange(async (value) => {
         this.plugin.settings.birthDate = value;
@@ -5413,34 +5458,42 @@ var AlexDeskSettingTab = class extends PluginSettingTab {
         this.plugin.refreshViews();
       });
     });
-    this.text(t("\u70ED\u529B\u56FE\u6807\u9898"), t("\u4F8B\u5982\uFF1A\u6587\u5B57\u70ED\u529B\u56FE\u3001\u5199\u4F5C\u8DB3\u8FF9\u3001\u65E5\u8BB0\u6C89\u6DC0\u3002"), "heatmapTitle");
-    new Setting(containerEl).setName(t("\u70ED\u529B\u56FE\u5468\u6570")).setDesc(t("\u663E\u793A\u6700\u8FD1 12\u201352 \u5468\u3002")).addSlider((slider) => slider.setLimits(12, 52, 1).setDynamicTooltip().setValue(Number(this.plugin.settings.heatmapWeeks) || 26).onChange(async (value) => {
+    section = group(t("\u70ED\u529B\u56FE\u4E0E\u58F0\u97F3"));
+    this.text(section, t("\u70ED\u529B\u56FE\u6807\u9898"), t("\u4F8B\u5982\uFF1A\u6587\u5B57\u70ED\u529B\u56FE\u3001\u5199\u4F5C\u8DB3\u8FF9\u3001\u65E5\u8BB0\u6C89\u6DC0\u3002"), "heatmapTitle");
+    new Setting(section).setName(t("\u70ED\u529B\u56FE\u5468\u6570")).setDesc(t("\u663E\u793A\u6700\u8FD1 12\u201352 \u5468\u3002")).addSlider((slider) => slider.setLimits(12, 52, 1).setDynamicTooltip().setValue(Number(this.plugin.settings.heatmapWeeks) || 26).onChange(async (value) => {
       this.plugin.settings.heatmapWeeks = value;
       await this.plugin.saveSettings();
       this.plugin.refreshViews();
     }));
-    new Setting(containerEl).setName(language() === "zh" ? "\u684C\u9762\u4EA4\u4E92\u58F0\u97F3" : "Desk interaction sounds").setDesc(t("\u56DE\u770B\u8FC7\u53BB\u65E5\u671F\u65F6\u64AD\u653E\u8F7B\u5FAE\u7684\u672C\u5730\u523B\u5EA6\u58F0\u3002")).addToggle((toggle) => toggle.setValue(this.plugin.settings.rediscoverySoundEnabled !== false).onChange(async (value) => {
+    new Setting(section).setName(language() === "zh" ? "\u684C\u9762\u4EA4\u4E92\u58F0\u97F3" : "Desk interaction sounds").setDesc(t("\u56DE\u770B\u8FC7\u53BB\u65E5\u671F\u65F6\u64AD\u653E\u8F7B\u5FAE\u7684\u672C\u5730\u523B\u5EA6\u58F0\u3002")).addToggle((toggle) => toggle.setValue(this.plugin.settings.rediscoverySoundEnabled !== false).onChange(async (value) => {
       this.plugin.settings.rediscoverySoundEnabled = value;
       await this.plugin.saveSettings();
     }));
-    new Setting(containerEl).setName(t("\u6EDA\u8F6E\u58F0\u97F3\u97F3\u91CF")).setDesc(t("\u58F0\u97F3\u53EA\u5728\u64CD\u4F5C\u65E5\u671F\u6EDA\u8F6E\u65F6\u64AD\u653E\u3002")).addSlider((slider) => slider.setLimits(0, 0.6, 0.02).setDynamicTooltip().setValue(Number.isFinite(Number(this.plugin.settings.rediscoverySoundVolume)) ? Number(this.plugin.settings.rediscoverySoundVolume) : 0.22).onChange(async (value) => {
+    new Setting(section).setName(t("\u6EDA\u8F6E\u58F0\u97F3\u97F3\u91CF")).setDesc(t("\u58F0\u97F3\u53EA\u5728\u64CD\u4F5C\u65E5\u671F\u6EDA\u8F6E\u65F6\u64AD\u653E\u3002")).addSlider((slider) => slider.setLimits(0, 0.6, 0.02).setDynamicTooltip().setValue(Number.isFinite(Number(this.plugin.settings.rediscoverySoundVolume)) ? Number(this.plugin.settings.rediscoverySoundVolume) : 0.22).onChange(async (value) => {
       this.plugin.settings.rediscoverySoundVolume = value;
       await this.plugin.saveSettings();
     }));
-    this.text(t("\u4ECA\u65E5\u968F\u7B14\u6587\u4EF6\u5939"), "", "dailyFolder");
-    new Setting(containerEl).setName(t("\u5F85\u529E\u62FE\u53D6\u6587\u4EF6\u5939")).setDesc(t("\u7559\u7A7A\u65F6\u626B\u63CF\u6574\u4E2A\u4ED3\u5E93\uFF1B\u9700\u8981\u9650\u5236\u8303\u56F4\u65F6\uFF0C\u6BCF\u884C\u586B\u5199\u4E00\u4E2A\u6587\u4EF6\u5939\u8DEF\u5F84\uFF0C\u4E5F\u53EF\u4EE5\u7528\u82F1\u6587\u9017\u53F7\u5206\u9694\u3002\u5305\u542B\u8FD9\u4E9B\u6587\u4EF6\u5939\u53CA\u5176\u6240\u6709\u5B50\u6587\u4EF6\u5939\u3002")).addTextArea((input) => input.setPlaceholder(t("\u7559\u7A7A = \u6574\u4E2A\u4ED3\u5E93\n\u4F8B\u5982\uFF1A\u6BCF\u65E5\u968F\u7B14\n\u9879\u76EE")).setValue(this.plugin.settings.taskFolders || "").onChange(async (value) => {
+    section = group(t("\u7B14\u8BB0\u4E0E\u5F85\u529E"));
+    this.text(section, t("\u4ECA\u65E5\u968F\u7B14\u6587\u4EF6\u5939"), "", "dailyFolder");
+    new Setting(section).setName(t("\u5F85\u529E\u62FE\u53D6\u6587\u4EF6\u5939")).setDesc(t("\u7559\u7A7A\u65F6\u626B\u63CF\u6574\u4E2A\u4ED3\u5E93\uFF1B\u9700\u8981\u9650\u5236\u8303\u56F4\u65F6\uFF0C\u6BCF\u884C\u586B\u5199\u4E00\u4E2A\u6587\u4EF6\u5939\u8DEF\u5F84\uFF0C\u4E5F\u53EF\u4EE5\u7528\u82F1\u6587\u9017\u53F7\u5206\u9694\u3002\u5305\u542B\u8FD9\u4E9B\u6587\u4EF6\u5939\u53CA\u5176\u6240\u6709\u5B50\u6587\u4EF6\u5939\u3002")).addTextArea((input) => input.setPlaceholder(t("\u7559\u7A7A = \u6574\u4E2A\u4ED3\u5E93\n\u4F8B\u5982\uFF1A\u6BCF\u65E5\u968F\u7B14\n\u9879\u76EE")).setValue(this.plugin.settings.taskFolders || "").onChange(async (value) => {
       this.plugin.settings.taskFolders = value;
       await this.plugin.saveSettings();
       this.plugin.refreshViews();
     }));
-    new Setting(containerEl).setName(t("\u542F\u52A8\u65F6\u6253\u5F00\u4E3B\u9875")).addToggle((toggle) => toggle.setValue(this.plugin.settings.autoOpen).onChange(async (value) => {
+    section = group(t("\u901A\u7528\u8BBE\u7F6E"));
+    new Setting(section).setName(t("\u542F\u52A8\u65F6\u6253\u5F00\u4E3B\u9875")).addToggle((toggle) => toggle.setValue(this.plugin.settings.autoOpen).onChange(async (value) => {
       this.plugin.settings.autoOpen = value;
       await this.plugin.saveSettings();
     }));
+    if (mobile) {
+      languageInfo(section);
+      el(containerEl, "p", "ad-settings-hint", t("\u4E3B\u9875\u53EA\u4FDD\u7559\u9700\u8981\u88AB\u770B\u89C1\u7684\u4FE1\u606F\u3002\u5168\u90E8\u6570\u636E\u5747\u4ECE\u672C\u5730\u4ED3\u5E93\u8BFB\u53D6\u3002"));
+    }
   }
-  text(name, desc, key) {
+  text(parent, name, desc, key) {
     const localized = Object.hasOwn(defaultText, key);
-    new Setting(this.containerEl).setName(name).setDesc(localized ? `${desc} ${t("\u7559\u7A7A\u4F7F\u7528\u968F\u8BED\u8A00\u5207\u6362\u7684\u9ED8\u8BA4\u6587\u6848\uFF1B\u81EA\u5B9A\u4E49\u6587\u5B57\u4FDD\u6301\u539F\u6837\u3002")}` : desc).addText((input) => input.setPlaceholder(localized ? t(defaultText[key]) : "").setValue(String(this.plugin.settings[key] || "")).onChange(async (value) => {
+    const showHint = localized && !Platform?.isMobile;
+    new Setting(parent).setName(name).setDesc(showHint ? `${desc} ${t("\u7559\u7A7A\u4F7F\u7528\u968F\u8BED\u8A00\u5207\u6362\u7684\u9ED8\u8BA4\u6587\u6848\uFF1B\u81EA\u5B9A\u4E49\u6587\u5B57\u4FDD\u6301\u539F\u6837\u3002")}` : desc).addText((input) => input.setPlaceholder(localized ? t(defaultText[key]) : "").setValue(String(this.plugin.settings[key] || "")).onChange(async (value) => {
       this.plugin.settings[key] = value.trim();
       await this.plugin.saveSettings();
       this.plugin.refreshViews();
@@ -5911,42 +5964,42 @@ var AlexDeskPlugin = class extends Plugin {
     const insightMetrics = {
       notes: {
         icon: "file-text",
-        label: t("\u5168\u5E93\u7B14\u8BB0"),
+        label: t(METRIC_LABELS.notes),
         value: allFiles.length,
         detailTitle: t("\u6784\u6210\u7B14\u8BB0\u603B\u6570\u7684\u6700\u8FD1\u6587\u4EF6"),
         items: byModified.map((entry) => sourceItem(entry, t("\u66F4\u65B0\u4E8E {0}", formatDate(window.moment(entry.file.stat.mtime), "updated"))))
       },
       characters: {
         icon: "text",
-        label: t("\u5168\u5E93\u5B57\u6570"),
+        label: t(METRIC_LABELS.characters),
         value: totalCharacters,
         detailTitle: t("\u5B57\u6570\u6700\u591A\u7684\u7B14\u8BB0"),
         items: byCharacters.map((entry) => sourceItem(entry, t("{0} \u5B57", compactNumber(entry.characters))))
       },
       monthUpdates: {
         icon: "calendar-days",
-        label: t("\u672C\u6708\u6709\u6539\u52A8\u7B14\u8BB0"),
+        label: t(METRIC_LABELS.monthUpdates),
         value: monthUpdates,
         detailTitle: t("\u672C\u6708\u66F4\u65B0\u8FC7\u7684\u7B14\u8BB0"),
         items: monthEntries.sort((a, b) => b.file.stat.mtime - a.file.stat.mtime).map((entry) => sourceItem(entry, formatDate(window.moment(entry.file.stat.mtime), "updated")))
       },
       activeDays: {
         icon: "flame",
-        label: t("\u672C\u6708\u65E5\u8BB0\u5929\u6570"),
+        label: t(METRIC_LABELS.activeDays),
         value: currentMonthDaily.length,
         detailTitle: t("\u672C\u6708\u5199\u4E0B\u6587\u5B57\u7684\u65E5\u8BB0"),
         items: currentMonthDaily.sort((a, b) => b.key.localeCompare(a.key)).map((entry) => sourceItem(entry, t("{0} \xB7 {1} \u5B57", entry.key, compactNumber(entry.characters))))
       },
       todayCharacters: {
         icon: "pen-line",
-        label: t("\u4ECA\u65E5\u65E5\u8BB0\u5B57\u6570"),
+        label: t(METRIC_LABELS.todayCharacters),
         value: todayCharacters,
         detailTitle: t("\u4ECA\u5929\u7684\u6587\u5B57"),
         items: todayFile ? [sourceItem({ file: todayFile }, t("{0} \u5B57", compactNumber(todayCharacters)))] : []
       },
       monthCharacters: {
         icon: "chart-no-axes-column",
-        label: t("\u672C\u6708\u65E5\u8BB0\u5B57\u6570"),
+        label: t(METRIC_LABELS.monthCharacters),
         value: monthCharacters,
         detailTitle: t("\u672C\u6708\u6BCF\u65E5\u6587\u5B57"),
         items: currentMonthDaily.sort((a, b) => b.key.localeCompare(a.key)).map((entry) => sourceItem(entry, t("{0} \xB7 {1} \u5B57", entry.key, compactNumber(entry.characters))))
