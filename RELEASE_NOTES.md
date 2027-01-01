@@ -1,7 +1,11 @@
-# Daily Desk 1.13.0
+# Daily Desk 1.13.1
 
-- On mobile, the writing heatmap opens at the latest week. Swipe sideways to browse earlier weeks with fixed weekday labels. Tap a day for its date and character count, then double-tap that day to open the note.
-- The mobile dashboard fills the space under the floating header and hides the right scroll track. The top-left control and bottom dock hide during scrolling and return after motion stops.
+- Essay previews respond to taps and scrolling with robin animation. Continue writing moves to the right.
+- Completed tasks include every item in a scrollable list.
+- Mobile heatmap is more compact and explains double-tap navigation. Life progress moves into the top date position.
+- Vault statistics have their own section and card. The local-storage footer is removed.
 
-- 手机热力图移除顶部统计说明，放大日期方格。默认显示最近几周，左右滑动回看。轻点查看日期与字数，双击同一天打开对应日记。
-- 手机主页封面延伸到顶部，隐藏右侧滚动条。左上角按钮和底部 Dock 在滑动时收起，停止后恢复。
+- 随笔框点击和滑动触发知更鸟动效，右侧接着写进入原文。
+- 最近完成展示全部待办并支持滚动查看。
+- 手机热力图收紧并提示双击，人生进度移至顶部日期位置。
+- 笔记数据使用独立标题和卡片，移除底部本地保存小字。

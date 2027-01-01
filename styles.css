@@ -4077,3 +4077,14 @@
  background-color:var(--wine);background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22m5%2012%204.5%204.5L19%207%22%20fill%3D%22none%22%20stroke%3D%22%23fff5df%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E"); background-position:center;
  background-repeat:no-repeat;background-size:70% 70%;border-color:var(--wine);
 }
+
+.ad-bookcloth .ad-page .ad-letter-actions {justify-content:flex-end;}
+.ad-bookcloth .ad-page .ad-now-card {cursor:default;}
+.ad-bookcloth .ad-today-panel.is-singing .ad-robin::after {opacity:.7;}
+.ad-bookcloth .ad-today-panel.is-singing .ad-robin::before {animation:ad-robin-hop .73s ease-in-out;}
+.ad-bookcloth .ad-page .ad-insights {background:var(--desk-paper)!important;border-radius:16px 25px 21px 16px;padding:20px;color:var(--ink);}
+.ad-bookcloth .ad-page .ad-insights .ad-insight-grid .ad-insight-card .ad-insight-copy :is(small,strong) {color:var(--ink)!important;}
+.ad-bookcloth .ad-page .ad-spread .ad-task-queue .ad-task-queue-list {max-height:440px;overflow-y:auto;overscroll-behavior:contain;}
+.ad-bookcloth .ad-heatmap-plot {--day-size:clamp(34px,(100cqw - var(--weekday-width) - 8px) / 8,40px);}
+.ad-bookcloth .ad-heat-hint {color:var(--ad-sub);font:12px/1.5 var(--book);margin-top:6px;}
+.ad-bookcloth .ad-heatmap-plot ~ .ad-heat-legend {margin-top:6px;padding-top:10px;}

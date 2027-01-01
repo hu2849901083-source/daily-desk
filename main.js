@@ -4266,11 +4266,9 @@ var AlexDeskView = class extends ItemView {
     el(page, "h2", "ad-review-heading", language() === "zh" ? "\u7FFB\u770B\u8FC7\u53BB" : "Looking back");
     const dashboard = el(page, "div", "ad-dashboard");
     this.renderHeatmap(dashboard, data);
-    this.renderLifeProgress(dashboard, data.lifeProgress);
+    if (!Platform?.isMobile) this.renderLifeProgress(dashboard, data.lifeProgress);
+    el(page, "h2", "ad-review-heading", settingText(this.plugin.settings, "insightsTitle"));
     this.renderInsights(page, data);
-    const footer = el(page, "footer", "ad-footer");
-    el(footer, "span", "", t("\u6240\u6709\u5185\u5BB9\u5747\u4FDD\u5B58\u5728\u672C\u5730"));
-    el(footer, "span", "", t("{0} \u7BC7\u7B14\u8BB0", formatNumber(data.totalNotes)));
   }
   renderGreeting(parent, data) {
     const section = el(parent, "header", "ad-greeting");
@@ -4290,7 +4288,7 @@ var AlexDeskView = class extends ItemView {
     title.appendText(`${data.greeting}${language() === "zh" ? "\uFF0C" : ", "}`);
     el(title, "em", "", settingText(this.plugin.settings, "displayName"));
     const tools = el(section, "div", "ad-greeting-tools");
-    el(tools, "span", "ad-desk-date", [data.dateLabel, data.weekday].filter(Boolean).join(" \xB7 "));
+    el(tools, "span", "ad-desk-date", Platform?.isMobile ? (language() === "zh" ? "\u4EBA\u751F\u8FDB\u5EA6 \xB7 " : "Life timeline \xB7 ") + formatNumber(data.lifeProgress.hasBirthDate ? data.lifeProgress.livedDays : data.lifeProgress.journalSpanDays) + (language() === "zh" ? " \u5929" : " days") : [data.dateLabel, data.weekday].filter(Boolean).join(" \xB7 "));
     const mode = el(tools, "button", "ad-tool-button");
     this.syncModeButton(mode);
     mode.addEventListener("click", () => this.toggleMode());
@@ -4603,17 +4601,27 @@ var AlexDeskView = class extends ItemView {
     return { panel, head, body: el(panel, "div", "ad-panel-body") };
   }
   renderToday(parent, data) {
-    const { head, body } = this.panel(parent, settingText(this.plugin.settings, "todayTitle"), "ad-today-panel");
+    const { panel, head, body } = this.panel(parent, settingText(this.plugin.settings, "todayTitle"), "ad-today-panel");
+    let birdTimer;
+    const sing = () => {
+      panel.addClass("is-singing");
+      window.clearTimeout(birdTimer);
+      birdTimer = window.setTimeout(() => panel.removeClass("is-singing"), 850);
+    };
+    panel.addEventListener("click", sing);
+    panel.addEventListener("touchmove", sing, { passive: true });
+    panel.addEventListener("scroll", sing, true);
     const badge = el(head, "span", "ad-day-badge", t("\u4ECA\u65E5 {0} \u5B57", formatNumber(data.todayCharacters)));
     badge.setAttribute("aria-label", t("\u4ECA\u65E5\u5B57\u6570"));
     el(head, "span", "ad-robin").setAttribute("aria-hidden", "true");
     body.addClass("is-today-layout");
     if (!data.todayFile) {
-      const empty = el(body, "button", "ad-today-empty");
+      const empty = el(body, "div", "ad-today-empty");
       el(empty, "strong", "", t("\u4ECA\u5929\u8FD8\u662F\u4E00\u5F20\u767D\u7EB8"));
       el(empty, "span", "", t("\u5199\u4E0B\u7B2C\u4E00\u53E5\u8BDD\uFF0C\u5C31\u5DF2\u7ECF\u662F\u4E00\u6B21\u5F00\u59CB\u3002"));
-      el(empty, "span", "ad-write", language() === "zh" ? "\u5199\u4E00\u7B14" : "Write");
-      empty.addEventListener("click", () => {
+      const emptyActions = el(body, "div", "ad-letter-actions");
+      const emptyWrite = el(emptyActions, "button", "ad-write", language() === "zh" ? "\u5199\u4E00\u7B14" : "Write");
+      emptyWrite.addEventListener("click", () => {
         this.playDeskSound("pen");
         this.plugin.openToday();
       });
@@ -4622,8 +4630,6 @@ var AlexDeskView = class extends ItemView {
     body.addClass("is-populated");
     const mainArea = el(body, "div", "ad-today-main");
     const now = el(mainArea, "div", "ad-now-card");
-    now.setAttribute("role", "button");
-    now.setAttribute("tabindex", "0");
     const nowCopy = el(now, "span");
     el(nowCopy, "strong", "", data.todayFile.basename);
     const excerptFrame = el(nowCopy, "div", "ad-markdown-frame");
@@ -4633,21 +4639,12 @@ var AlexDeskView = class extends ItemView {
     const write = el(actions, "button", "ad-write");
     setIcon(el(write, "i"), "pen-line");
     el(write, "span", "", language() === "zh" ? "\u63A5\u7740\u5199" : "Continue");
-    const original = el(actions, "button", "ad-original", language() === "zh" ? "\u6253\u5F00\u539F\u6587 \u2197" : "Open note \u2197");
-    const openNote = () => {
+    write.addEventListener("click", () => {
       this.playDeskSound("pen");
       this.plugin.openFile(data.todayFile);
-    };
-    write.addEventListener("click", openNote);
-    original.addEventListener("click", openNote);
-    now.addEventListener("click", (event) => {
-      if (!event.target.closest("a, button, input")) openNote();
     });
-    now.addEventListener("keydown", (event) => {
-      if (event.target === now && (event.key === "Enter" || event.key === " ")) {
-        event.preventDefault();
-        openNote();
-      }
+    now.addEventListener("click", (event) => {
+      if (event.target.closest("a")) event.preventDefault();
     });
   }
   renderLifeProgress(parent, data) {
@@ -5207,6 +5204,7 @@ var AlexDeskView = class extends ItemView {
         if (event.key === "Escape") hideTip();
       });
     });
+    if (mobile) el(body, "small", "ad-heat-hint", language() === "zh" ? "\u8F7B\u70B9\u67E5\u770B\u5B57\u6570\uFF0C\u53CC\u51FB\u6253\u5F00\u65E5\u8BB0" : "Tap for details \xB7 Double-tap to open");
     const legend = el(body, "div", "ad-heat-legend");
     el(legend, "span", "", t("\u5C11"));
     for (let level = 1; level <= 4; level += 1) el(legend, "i", `heat-${level}`);
@@ -6186,7 +6184,7 @@ var AlexDeskPlugin = class extends Plugin {
     }).filter(Boolean)).sort((a, b) => b.modified - a.modified);
     const taskQueue = {
       pending: taskEntries.filter((task) => !task.completed),
-      completed: taskEntries.filter((task) => task.completed).slice(0, 5),
+      completed: taskEntries.filter((task) => task.completed),
       completedTotal: taskEntries.filter((task) => task.completed).length,
       sourceCount: new Set(taskEntries.map((task) => task.file.path)).size
     };
