@@ -3,6 +3,7 @@ const {
   Platform,
   ItemView,
   PluginSettingTab,
+  Modal,
   Setting,
   Notice,
   TFile,
@@ -33,7 +34,6 @@ const VIEW_TYPE = "alex-desk-view";
 const DEFAULT_SETTINGS = {
   autoOpen: true,
   displayName: "",
-  motto: "",
   avatarPath: "",
   avatarPositionY: 50,
   heroCaption: "",
@@ -88,8 +88,8 @@ function base64ArrayBuffer(source) {
 
 function exampleNotes() {
   const imageInstruction = language() === "zh"
-    ? "在 Daily Desk 设置 → 封面图片中，填写图片相对于仓库根目录的路径。请复制下面的仓库相对路径，不要复制 `C:\\\\...`、`J:\\\\...` 或 `/Users/...` 这类绝对路径。"
-    : "In Daily Desk settings → Cover images, enter the path relative to the vault root. Copy the vault-relative path below, not an absolute path such as `C:\\\\...`, `J:\\\\...`, or `/Users/...`.";
+    ? "打开 Daily Desk 设置 → 封面图片 → 选择封面图片，在文件夹中点选图片，按选择顺序轮播。下方是这张示例图在仓库里的相对路径。"
+    : "In Daily Desk settings, open Cover images → Choose cover images. Pick images in carousel order. The example below shows this image’s vault-relative path.";
   if (language() === "zh") {
     return [
       {
@@ -98,7 +98,7 @@ function exampleNotes() {
       },
       {
         path: "Daily Desk Examples/晨光花树.md",
-        content: `# 晨光花树\n\n这是 Daily Desk 自带的第二张示例横幅。你可以在设置中继续添加自己的图片，每行填写一张。\n\n![[Daily Desk Examples/images/morning-blossom.webp]]\n\n> [!tip] 使用仓库相对路径\n> ${imageInstruction}\n>\n> \`Daily Desk Examples/images/morning-blossom.webp\`\n\n删除设置中的示例路径即可将这张图片移出轮播；示例笔记和图片不会随之删除。\n`,
+        content: `# 晨光花树\n\n这是 Daily Desk 自带的第二张示例横幅。你可以从仓库中选择自己的图片加入轮播。\n\n![[Daily Desk Examples/images/morning-blossom.webp]]\n\n> [!tip] 选择封面图片\n> ${imageInstruction}\n>\n> \`Daily Desk Examples/images/morning-blossom.webp\`\n\n在选图器中点击已选图片旁的 × 即可移出轮播。图片和示例笔记仍保存在仓库中。\n`,
       },
     ];
   }
@@ -109,7 +109,7 @@ function exampleNotes() {
     },
     {
       path: "Daily Desk Examples/Morning Blossom.md",
-      content: `# Morning Blossom\n\nThis is the second example banner included with Daily Desk. Add your own images in settings, one path per line.\n\n![[Daily Desk Examples/images/morning-blossom.webp]]\n\n> [!tip] Use a vault-relative path\n> ${imageInstruction}\n>\n> \`Daily Desk Examples/images/morning-blossom.webp\`\n\nRemove the example path from settings to take this image out of the carousel. The example note and image will stay in your vault.\n`,
+      content: `# Morning Blossom\n\nThis is the second example banner included with Daily Desk. Choose images from your vault to add to the carousel.\n\n![[Daily Desk Examples/images/morning-blossom.webp]]\n\n> [!tip] Choose cover images\n> ${imageInstruction}\n>\n> \`Daily Desk Examples/images/morning-blossom.webp\`\n\nTap × beside a selected image to remove it from the carousel. The example note and image will stay in your vault.\n`,
     },
   ];
 }
@@ -409,7 +409,6 @@ class AlexDeskView extends ItemView {
     title.appendText(`${data.greeting}${language() === "zh" ? "\uFF0C" : ", "}`);
     el(title, "em", "", settingText(this.plugin.settings, "displayName"));
 
-    el(copy6, "p", "ad-motto", settingText(this.plugin.settings, "motto"));
     const tools = el(section, "div", "ad-greeting-tools");
     el(tools, "span", "ad-desk-date", [data.dateLabel, data.weekday].filter(Boolean).join(" · "));
     const mode = el(tools, "button", "ad-tool-button");
@@ -495,7 +494,7 @@ class AlexDeskView extends ItemView {
     el(hero, "div", "ad-hero-blur");
     const greetingCopy = parent.querySelector(".ad-greeting-copy");
     const heroCaption = settingText(this.plugin.settings, "heroCaption");
-    if (heroCaption && heroCaption !== settingText(this.plugin.settings, "motto")) {
+    if (heroCaption) {
       el(greetingCopy || hero, "strong", "ad-hero-caption", heroCaption);
     }
     this.renderSystemSpectrum(hero);
@@ -1479,6 +1478,165 @@ class AlexDeskView extends ItemView {
   }
 }
 
+// Keep comma-separated lists from older releases readable, including real filenames with commas.
+function coverPaths(vault, value) {
+  return String(value || "").split(/\r?\n/)
+    .flatMap((line) => line.includes(",") && !vault.getAbstractFileByPath(normalizePath(line.trim()))
+      ? line.split(",") : [line])
+    .map((path) => path.trim())
+    .filter(Boolean)
+    .map((path) => normalizePath(path));
+}
+
+function imageFolder(app, files) {
+  const configured = app.vault.getConfig?.("attachmentFolderPath") || "/";
+  if (configured === "/") {
+    // A vault-root setting often coexists with an existing Image folder.
+    const hasRootImage = files.some((file) => !file.path.includes("/"));
+    return !hasRootImage && files.some((file) => file.path.startsWith("Image/")) ? "Image" : "";
+  }
+  if (configured === "." || configured.startsWith("./")) {
+    const parent = app.workspace.getActiveFile()?.parent?.path;
+    if (!parent) return "";
+    return [parent === "/" ? "" : parent, configured.slice(2)].filter(Boolean).join("/");
+  }
+  return normalizePath(configured).replace(/^\/|\/$/g, "");
+}
+
+function openImagePicker(app, multiple, initial, save) {
+  const vault = app.vault;
+  const files = vault.getFiles()
+    .filter((file) => /^(png|jpe?g|gif|webp|bmp|avif|svg)$/i.test(file.extension))
+    .sort((a, b) => b.stat.mtime - a.stat.mtime || a.path.localeCompare(b.path));
+  const byPath = new Map(files.map((file) => [file.path, file]));
+  const selected = new Set(initial);
+  const preferred = imageFolder(app, files);
+  const modal = new Modal(app);
+  modal.modalEl.addClass("ad-media-modal");
+  modal.setTitle(multiple ? t("选择封面图片") : t("选择头像"));
+  const root = modal.contentEl;
+  root.addClass("ad-media-picker");
+  const folder = el(root, "select", "dropdown");
+  folder.setAttribute("aria-label", t("图片文件夹"));
+  const folders = new Set();
+  for (const file of files) {
+    let path = file.path;
+    while (path.includes("/")) {
+      path = path.slice(0, path.lastIndexOf("/"));
+      if (folders.has(path)) break;
+      folders.add(path);
+    }
+  }
+  const option = (value, name) => {
+    const item = el(folder, "option", "", name);
+    item.value = value;
+    if (value === preferred) item.selected = true;
+  };
+  if (preferred) folders.add(preferred);
+  option("", t("全部图片"));
+  for (const path of [...folders].sort((a, b) => a.localeCompare(b))) option(path, path);
+
+  const search = el(root, "input");
+  search.type = "search";
+  search.placeholder = t("搜索图片名或路径");
+  search.setAttribute("aria-label", search.placeholder);
+  const chosen = el(root, "div", "ad-media-chosen");
+  const grid = el(root, "div", "ad-media-grid");
+  const actions = el(root, "div", "ad-media-actions");
+  const cancel = el(actions, "button", "", t("取消"));
+  const apply = el(actions, "button", "mod-cta", t("确定"));
+  const cards = new Map();
+  const thumbnail = (parent, file) => {
+    const img = el(parent, "img");
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.alt = "";
+    img.src = vault.getResourcePath(file);
+  };
+  const updateSelection = () => {
+    chosen.empty();
+    chosen.hidden = !selected.size;
+    for (const path of selected) {
+      const file = byPath.get(path);
+      const remove = el(chosen, "button", "ad-media-remove");
+      remove.setAttribute("aria-label", t("移除 {0}", path));
+      remove.title = path;
+      if (file) thumbnail(remove, file);
+      el(remove, "span", "", path.split("/").pop());
+      setIcon(el(remove, "i"), "x");
+      remove.addEventListener("click", () => {
+        selected.delete(path);
+        updateSelection();
+      });
+    }
+    chosen.scrollLeft = chosen.scrollWidth;
+    for (const [path, button] of cards) {
+      button.setAttribute("aria-pressed", String(selected.has(path)));
+    }
+    apply.setText(multiple ? t("确定（{0}）", selected.size) : t("确定"));
+  };
+  const renderFiles = () => {
+    grid.empty();
+    grid.scrollTop = 0;
+    cards.clear();
+    const prefix = folder.value ? folder.value + "/" : "";
+    const query = search.value.trim().toLowerCase();
+    const matches = files.filter((file) => file.path.startsWith(prefix) && file.path.toLowerCase().includes(query));
+    if (!matches.length) {
+      el(grid, "p", "", t("没有找到图片，请切换文件夹或更改搜索词。"));
+      return;
+    }
+    let next = 0;
+    const appendBatch = () => {
+      const batch = matches.slice(next, next + 48);
+      next += batch.length;
+      for (const file of batch) {
+        const button = el(grid, "button", "ad-media-tile");
+        button.title = file.path;
+        button.setAttribute("aria-label", file.path);
+        button.setAttribute("aria-pressed", String(selected.has(file.path)));
+        thumbnail(button, file);
+        el(button, "span", "", file.name);
+        button.addEventListener("click", () => {
+          if (selected.has(file.path)) selected.delete(file.path);
+          else {
+            if (!multiple) selected.clear();
+            selected.add(file.path);
+          }
+          updateSelection();
+        });
+        cards.set(file.path, button);
+      }
+      if (next < matches.length) {
+        const more = el(grid, "button", "ad-media-more", t("显示更多图片"));
+        more.addEventListener("click", () => {
+          more.remove();
+          appendBatch();
+        });
+      }
+    };
+    appendBatch();
+  };
+  folder.addEventListener("change", renderFiles);
+  search.addEventListener("input", renderFiles);
+  cancel.addEventListener("click", () => modal.close());
+  apply.addEventListener("click", async () => {
+    apply.disabled = true;
+    try {
+      await save([...selected]);
+      modal.close();
+    } catch (error) {
+      apply.disabled = false;
+      new Notice(t("图片设置保存失败，请重试。"));
+      console.error("[Daily Desk] Failed to save image selection", error);
+    }
+  });
+  modal.onClose = () => root.empty();
+  modal.open();
+  updateSelection();
+  renderFiles();
+}
+
 class AlexDeskSettingTab extends PluginSettingTab {
   constructor(app, plugin) {
     super(app, plugin);
@@ -1510,53 +1668,22 @@ class AlexDeskSettingTab extends PluginSettingTab {
     this.text(section, t("称呼"), t("显示在主页问候中。"), "displayName");
     new Setting(section)
       .setName(t("头像"))
-      .setDesc(this.plugin.settings.avatarPath || t("尚未选择头像；留空时显示名字首字。"))
-      .addText((input) => input
-        .setPlaceholder("Image/alex-desk-avatar.png")
-        .setValue(this.plugin.settings.avatarPath || "")
-        .onChange(async (value) => {
-          this.plugin.settings.avatarPath = value.trim();
-          await this.plugin.saveSettings();
-          this.plugin.refreshViews();
-        }))
+      .setDesc(this.plugin.settings.avatarPath?.split("/").pop() || t("尚未选择头像；留空时显示名字首字。"))
       .addButton((button) => button
         .setButtonText(t("选择图片"))
-        .onClick(() => {
-          const picker = document.createElement("input");
-          picker.type = "file";
-          picker.accept = "image/png,image/jpeg,image/webp,image/gif";
-          picker.style.display = "none";
-          containerEl.appendChild(picker);
-          const cleanup = () => picker.remove();
-          picker.addEventListener("change", async () => {
-            const file = picker.files?.[0];
-            if (!file) {
-              cleanup();
-              return;
-            }
-            await this.plugin.saveAvatar(file);
-            cleanup();
-            this.display();
-          }, { once: true });
-          picker.addEventListener("cancel", cleanup, { once: true });
-          picker.click();
-        }));
+        .onClick(() => this.chooseImages(false)));
     this.renderAvatarCrop(section);
-    this.text(section, t("每日提醒"), t("问候下方的一句话。"), "motto");
 
     section = group(t("封面与外观"));
     this.text(section, t("封面文案"), t("显示在横幅底部。"), "heroCaption");
 
+    const covers = coverPaths(this.app.vault, this.plugin.settings.heroImages);
     new Setting(section)
       .setName(t("封面图片"))
-      .setDesc(t("每行填写一张仓库内图片路径。"))
-      .addTextArea((input) => input
-        .setValue(this.plugin.settings.heroImages || "")
-        .onChange(async (value) => {
-          this.plugin.settings.heroImages = value;
-          await this.plugin.saveSettings();
-          this.plugin.refreshViews();
-        }));
+      .setDesc(covers.length ? t("已选 {0} 张，按选择顺序轮播。", covers.length) : t("可从仓库中选择多张图片。"))
+      .addButton((button) => button
+        .setButtonText(t("选择封面图片"))
+        .onClick(() => this.chooseImages(true)));
 
     new Setting(section)
       .setName(t("自动轮播"))
@@ -1839,6 +1966,23 @@ class AlexDeskSettingTab extends PluginSettingTab {
           await this.plugin.saveSettings();
           this.plugin.refreshViews();
         }));
+  }
+
+  chooseImages(multiple) {
+    const settings = this.plugin.settings;
+    const current = multiple ? coverPaths(this.app.vault, settings.heroImages) : [settings.avatarPath].filter(Boolean);
+    openImagePicker(this.app, multiple, current, async (paths) => {
+      const changes = multiple ? { heroImages: paths.join("\n") } : { avatarPath: paths[0] || "" };
+      if (!multiple && changes.avatarPath !== settings.avatarPath) changes.avatarPositionY = 50;
+      // Clearing the carousel must also retire the pre-carousel fallback on the next launch.
+      if (multiple && settings.heroImagePath) changes.heroImagePath = "";
+      await this.plugin.saveData({ ...settings, ...changes });
+      Object.assign(settings, changes);
+      const scroll = this.containerEl.scrollTop;
+      this.display();
+      this.containerEl.scrollTop = scroll;
+      this.plugin.refreshViews();
+    });
   }
 
   renderAvatarCrop(containerEl) {
@@ -2190,10 +2334,7 @@ class AlexDeskPlugin extends Plugin {
   }
 
   resolveHeroImages(noteEntries) {
-    return String(this.settings.heroImages || "")
-      .split(/\r?\n|,/)
-      .map((path) => normalizePath(path.trim()))
-      .filter(Boolean)
+    return coverPaths(this.app.vault, this.settings.heroImages)
       .map((path) => this.app.vault.getAbstractFileByPath(path))
       .filter((file) => file instanceof TFile)
       .map((file) => {
@@ -2432,22 +2573,6 @@ class AlexDeskPlugin extends Plugin {
       return lines.join(eol);
     });
     this.refreshViews();
-  }
-
-  async saveAvatar(sourceFile) {
-    const folder = await this.ensureFolder("Image");
-    const rawExtension = sourceFile.name.split(".").pop()?.toLowerCase() || "png";
-    const extension = ["png", "jpg", "jpeg", "webp", "gif"].includes(rawExtension) ? rawExtension : "png";
-    const path = normalizePath(`${folder}/alex-desk-avatar.${extension}`);
-    const binary = await sourceFile.arrayBuffer();
-    const existing = this.app.vault.getAbstractFileByPath(path);
-    if (existing instanceof TFile) await this.app.vault.modifyBinary(existing, binary);
-    else await this.app.vault.createBinary(path, binary);
-    this.settings.avatarPath = path;
-    this.settings.avatarPositionY = 50;
-    await this.saveSettings();
-    this.refreshViews();
-    new Notice(t("头像已保存到本地仓库。"));
   }
 
   async openToday() {

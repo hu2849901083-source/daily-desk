@@ -1,7 +1,7 @@
 {
   "id": "alex-desk",
   "name": "Daily Desk",
-  "version": "1.12.6",
+  "version": "1.12.7",
   "minAppVersion": "1.8.7",
   "description": "Capture daily inspiration, manage Markdown tasks, and review writing progress from a customizable local dashboard.",
   "author": "Alex",

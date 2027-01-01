@@ -64,7 +64,7 @@ Put them in `<vault>/.obsidian/plugins/alex-desk/`, restart Obsidian and enable 
 
 ### First setup and privacy
 
-On first install, Daily Desk creates `Daily Desk Examples/` with two example images and localized source notes, then enables them in the carousel. The notes show the vault-relative paths to copy into **Cover images**; absolute filesystem paths do not work. Choose your daily notes folder and avatar, replace or extend the examples, and leave task folders blank for the whole vault. The audio visualizer is off by default.
+On first install, Daily Desk creates `Daily Desk Examples/` with two example images and localized source notes, then enables them in the carousel. In **Avatar** or **Cover images**, open the image picker to browse your vault. It starts in the attachment folder and lets you search or switch folders. Choose one avatar or select covers in playback order. Choose your daily notes folder and avatar, replace or extend the examples, and leave task folders blank for the whole vault. The audio visualizer is off by default.
 
 All notes, statistics and settings stay local. On Windows, the visualizer starts a hidden PowerShell process to read speaker output levels. Other desktop environments may use a screen/system-audio capture interface; support and permission prompts vary. Audio is processed only in memory, never saved, transcribed or uploaded. See [Privacy](PRIVACY.md) and [Security](SECURITY.md).
 
@@ -105,7 +105,7 @@ Daily Desk 将每日笔记、Markdown 待办、字数统计、写作热力图和
 
 ### 首次设置与隐私
 
-首次安装会在仓库中创建 `Daily Desk Examples/`，其中包含两张示例横幅及与 Obsidian 语言一致的来源笔记，并自动加入轮播。示例笔记提供可复制到“封面图片”的仓库相对路径；系统绝对路径无法显示。确认每日笔记文件夹和头像后，可以替换或继续添加示例图片；待办文件夹留空表示扫描全库。音频频谱默认关闭。
+首次安装会在仓库中创建 `Daily Desk Examples/`，其中包含两张示例横幅及与 Obsidian 语言一致的来源笔记，并自动加入轮播。在“头像”或“封面图片”中打开选图器，默认显示附件目录里的图片，也能切换文件夹或搜索。头像单选，封面可按轮播顺序多选。确认每日笔记文件夹和头像后，可以替换或继续添加示例图片；待办文件夹留空表示扫描全库。音频频谱默认关闭。
 
 笔记、统计和设置均在本地处理。Windows 频谱通过隐藏 PowerShell 进程读取系统输出峰值；其他桌面环境可能使用屏幕/系统音频采集接口，支持情况和权限提示因环境而异。音频只在内存中分析，不保存、不转写、不上传。详见[隐私说明](PRIVACY.md)和[安全策略](SECURITY.md)。
 

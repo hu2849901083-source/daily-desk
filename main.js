@@ -36,7 +36,6 @@ var require_i18n = __commonJS({
   "src/i18n.js"(exports2, module2) {
     var messages = {
       "\u670B\u53CB": "friend",
-      "\u4ECA\u5929\u4E5F\u628A\u559C\u6B22\u7684\u4E8B\uFF0C\u8BA4\u771F\u505A\u4E00\u70B9\u3002": "Make a little time for what you love today.",
       "\u628A\u559C\u6B22\u7684\u753B\u9762\uFF0C\u7559\u5728\u6BCF\u5929\u5F00\u59CB\u7684\u5730\u65B9\u3002": "Start each day with a view you love.",
       "\u77E5\u8BC6\u6982\u89C8": "Vault overview",
       "\u5F53\u4E0B": "Today",
@@ -131,12 +130,23 @@ var require_i18n = __commonJS({
       "\u5934\u50CF": "Avatar",
       "\u5C1A\u672A\u9009\u62E9\u5934\u50CF\uFF1B\u7559\u7A7A\u65F6\u663E\u793A\u540D\u5B57\u9996\u5B57\u3002": "No avatar selected. Your initial is shown when empty.",
       "\u9009\u62E9\u56FE\u7247": "Choose image",
-      "\u6BCF\u65E5\u63D0\u9192": "Daily reminder",
-      "\u95EE\u5019\u4E0B\u65B9\u7684\u4E00\u53E5\u8BDD\u3002": "A sentence below your greeting.",
+      "\u9009\u62E9\u5C01\u9762\u56FE\u7247": "Choose cover images",
+      "\u9009\u62E9\u5934\u50CF": "Choose avatar",
+      "\u56FE\u7247\u6587\u4EF6\u5939": "Image folder",
+      "\u5168\u90E8\u56FE\u7247": "All images",
+      "\u641C\u7D22\u56FE\u7247\u540D\u6216\u8DEF\u5F84": "Search by name or path",
+      "\u53D6\u6D88": "Cancel",
+      "\u786E\u5B9A": "Apply",
+      "\u79FB\u9664 {0}": "Remove {0}",
+      "\u786E\u5B9A\uFF08{0}\uFF09": "Apply ({0})",
+      "\u6CA1\u6709\u627E\u5230\u56FE\u7247\uFF0C\u8BF7\u5207\u6362\u6587\u4EF6\u5939\u6216\u66F4\u6539\u641C\u7D22\u8BCD\u3002": "No images found. Try a different folder or search.",
+      "\u663E\u793A\u66F4\u591A\u56FE\u7247": "Show more images",
+      "\u56FE\u7247\u8BBE\u7F6E\u4FDD\u5B58\u5931\u8D25\uFF0C\u8BF7\u91CD\u8BD5\u3002": "Could not save image settings. Try again.",
+      "\u5DF2\u9009 {0} \u5F20\uFF0C\u6309\u9009\u62E9\u987A\u5E8F\u8F6E\u64AD\u3002": "Selected: {0}. Covers play in selection order.",
+      "\u53EF\u4ECE\u4ED3\u5E93\u4E2D\u9009\u62E9\u591A\u5F20\u56FE\u7247\u3002": "Choose one or more images from your vault.",
       "\u5C01\u9762\u6587\u6848": "Cover caption",
       "\u663E\u793A\u5728\u6A2A\u5E45\u5E95\u90E8\u3002": "Shown at the bottom of the banner.",
       "\u5C01\u9762\u56FE\u7247": "Cover images",
-      "\u6BCF\u884C\u586B\u5199\u4E00\u5F20\u4ED3\u5E93\u5185\u56FE\u7247\u8DEF\u5F84\u3002": "Enter one vault image path per line.",
       "\u81EA\u52A8\u8F6E\u64AD": "Auto-rotate covers",
       "\u8F6E\u64AD\u95F4\u9694": "Rotation interval",
       "3\u201330 \u79D2\u3002": "3\u201330 seconds.",
@@ -220,12 +230,10 @@ var require_i18n = __commonJS({
       "\u4ECA\u5929\u7684\u6587\u5B57": "Today's writing",
       "\u672C\u6708\u65E5\u8BB0\u5B57\u6570": "Journal chars this month",
       "\u672C\u6708\u6BCF\u65E5\u6587\u5B57": "Daily writing this month",
-      "\u5934\u50CF\u5DF2\u4FDD\u5B58\u5230\u672C\u5730\u4ED3\u5E93\u3002": "Avatar saved to your local vault.",
       "\u65E0\u6CD5\u5B9A\u4F4D\u5F85\u529E\u6240\u5728\u884C\u3002": "Task line could not be located."
     };
     var defaultText2 = {
       displayName: "\u670B\u53CB",
-      motto: "\u4ECA\u5929\u4E5F\u628A\u559C\u6B22\u7684\u4E8B\uFF0C\u8BA4\u771F\u505A\u4E00\u70B9\u3002",
       heroCaption: "\u628A\u559C\u6B22\u7684\u753B\u9762\uFF0C\u7559\u5728\u6BCF\u5929\u5F00\u59CB\u7684\u5730\u65B9\u3002",
       insightsTitle: "\u77E5\u8BC6\u6982\u89C8",
       todayTitle: "\u5F53\u4E0B",
@@ -3814,6 +3822,7 @@ var {
   Platform,
   ItemView,
   PluginSettingTab,
+  Modal,
   Setting,
   Notice,
   TFile,
@@ -3841,7 +3850,6 @@ var VIEW_TYPE = "alex-desk-view";
 var DEFAULT_SETTINGS = {
   autoOpen: true,
   displayName: "",
-  motto: "",
   avatarPath: "",
   avatarPositionY: 50,
   heroCaption: "",
@@ -3890,7 +3898,7 @@ function base64ArrayBuffer(source) {
   return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
 }
 function exampleNotes() {
-  const imageInstruction = language() === "zh" ? "\u5728 Daily Desk \u8BBE\u7F6E \u2192 \u5C01\u9762\u56FE\u7247\u4E2D\uFF0C\u586B\u5199\u56FE\u7247\u76F8\u5BF9\u4E8E\u4ED3\u5E93\u6839\u76EE\u5F55\u7684\u8DEF\u5F84\u3002\u8BF7\u590D\u5236\u4E0B\u9762\u7684\u4ED3\u5E93\u76F8\u5BF9\u8DEF\u5F84\uFF0C\u4E0D\u8981\u590D\u5236 `C:\\\\...`\u3001`J:\\\\...` \u6216 `/Users/...` \u8FD9\u7C7B\u7EDD\u5BF9\u8DEF\u5F84\u3002" : "In Daily Desk settings \u2192 Cover images, enter the path relative to the vault root. Copy the vault-relative path below, not an absolute path such as `C:\\\\...`, `J:\\\\...`, or `/Users/...`.";
+  const imageInstruction = language() === "zh" ? "\u6253\u5F00 Daily Desk \u8BBE\u7F6E \u2192 \u5C01\u9762\u56FE\u7247 \u2192 \u9009\u62E9\u5C01\u9762\u56FE\u7247\uFF0C\u5728\u6587\u4EF6\u5939\u4E2D\u70B9\u9009\u56FE\u7247\uFF0C\u6309\u9009\u62E9\u987A\u5E8F\u8F6E\u64AD\u3002\u4E0B\u65B9\u662F\u8FD9\u5F20\u793A\u4F8B\u56FE\u5728\u4ED3\u5E93\u91CC\u7684\u76F8\u5BF9\u8DEF\u5F84\u3002" : "In Daily Desk settings, open Cover images \u2192 Choose cover images. Pick images in carousel order. The example below shows this image\u2019s vault-relative path.";
   if (language() === "zh") {
     return [
       {
@@ -3913,16 +3921,16 @@ function exampleNotes() {
         path: "Daily Desk Examples/\u6668\u5149\u82B1\u6811.md",
         content: `# \u6668\u5149\u82B1\u6811
 
-\u8FD9\u662F Daily Desk \u81EA\u5E26\u7684\u7B2C\u4E8C\u5F20\u793A\u4F8B\u6A2A\u5E45\u3002\u4F60\u53EF\u4EE5\u5728\u8BBE\u7F6E\u4E2D\u7EE7\u7EED\u6DFB\u52A0\u81EA\u5DF1\u7684\u56FE\u7247\uFF0C\u6BCF\u884C\u586B\u5199\u4E00\u5F20\u3002
+\u8FD9\u662F Daily Desk \u81EA\u5E26\u7684\u7B2C\u4E8C\u5F20\u793A\u4F8B\u6A2A\u5E45\u3002\u4F60\u53EF\u4EE5\u4ECE\u4ED3\u5E93\u4E2D\u9009\u62E9\u81EA\u5DF1\u7684\u56FE\u7247\u52A0\u5165\u8F6E\u64AD\u3002
 
 ![[Daily Desk Examples/images/morning-blossom.webp]]
 
-> [!tip] \u4F7F\u7528\u4ED3\u5E93\u76F8\u5BF9\u8DEF\u5F84
+> [!tip] \u9009\u62E9\u5C01\u9762\u56FE\u7247
 > ${imageInstruction}
 >
 > \`Daily Desk Examples/images/morning-blossom.webp\`
 
-\u5220\u9664\u8BBE\u7F6E\u4E2D\u7684\u793A\u4F8B\u8DEF\u5F84\u5373\u53EF\u5C06\u8FD9\u5F20\u56FE\u7247\u79FB\u51FA\u8F6E\u64AD\uFF1B\u793A\u4F8B\u7B14\u8BB0\u548C\u56FE\u7247\u4E0D\u4F1A\u968F\u4E4B\u5220\u9664\u3002
+\u5728\u9009\u56FE\u5668\u4E2D\u70B9\u51FB\u5DF2\u9009\u56FE\u7247\u65C1\u7684 \xD7 \u5373\u53EF\u79FB\u51FA\u8F6E\u64AD\u3002\u56FE\u7247\u548C\u793A\u4F8B\u7B14\u8BB0\u4ECD\u4FDD\u5B58\u5728\u4ED3\u5E93\u4E2D\u3002
 `
       }
     ];
@@ -3948,16 +3956,16 @@ Use the note button in the banner's top-right corner to return to this source no
       path: "Daily Desk Examples/Morning Blossom.md",
       content: `# Morning Blossom
 
-This is the second example banner included with Daily Desk. Add your own images in settings, one path per line.
+This is the second example banner included with Daily Desk. Choose images from your vault to add to the carousel.
 
 ![[Daily Desk Examples/images/morning-blossom.webp]]
 
-> [!tip] Use a vault-relative path
+> [!tip] Choose cover images
 > ${imageInstruction}
 >
 > \`Daily Desk Examples/images/morning-blossom.webp\`
 
-Remove the example path from settings to take this image out of the carousel. The example note and image will stay in your vault.
+Tap \xD7 beside a selected image to remove it from the carousel. The example note and image will stay in your vault.
 `
     }
   ];
@@ -4234,7 +4242,6 @@ var AlexDeskView = class extends ItemView {
     const title = el(copy6, "h1");
     title.appendText(`${data.greeting}${language() === "zh" ? "\uFF0C" : ", "}`);
     el(title, "em", "", settingText(this.plugin.settings, "displayName"));
-    el(copy6, "p", "ad-motto", settingText(this.plugin.settings, "motto"));
     const tools = el(section, "div", "ad-greeting-tools");
     el(tools, "span", "ad-desk-date", [data.dateLabel, data.weekday].filter(Boolean).join(" \xB7 "));
     const mode = el(tools, "button", "ad-tool-button");
@@ -4320,7 +4327,7 @@ var AlexDeskView = class extends ItemView {
     el(hero, "div", "ad-hero-blur");
     const greetingCopy = parent.querySelector(".ad-greeting-copy");
     const heroCaption = settingText(this.plugin.settings, "heroCaption");
-    if (heroCaption && heroCaption !== settingText(this.plugin.settings, "motto")) {
+    if (heroCaption) {
       el(greetingCopy || hero, "strong", "ad-hero-caption", heroCaption);
     }
     this.renderSystemSpectrum(hero);
@@ -5296,6 +5303,152 @@ var AlexDeskView = class extends ItemView {
     }
   }
 };
+function coverPaths(vault, value) {
+  return String(value || "").split(/\r?\n/).flatMap((line) => line.includes(",") && !vault.getAbstractFileByPath(normalizePath(line.trim())) ? line.split(",") : [line]).map((path) => path.trim()).filter(Boolean).map((path) => normalizePath(path));
+}
+function imageFolder(app, files) {
+  const configured = app.vault.getConfig?.("attachmentFolderPath") || "/";
+  if (configured === "/") {
+    const hasRootImage = files.some((file) => !file.path.includes("/"));
+    return !hasRootImage && files.some((file) => file.path.startsWith("Image/")) ? "Image" : "";
+  }
+  if (configured === "." || configured.startsWith("./")) {
+    const parent = app.workspace.getActiveFile()?.parent?.path;
+    if (!parent) return "";
+    return [parent === "/" ? "" : parent, configured.slice(2)].filter(Boolean).join("/");
+  }
+  return normalizePath(configured).replace(/^\/|\/$/g, "");
+}
+function openImagePicker(app, multiple, initial, save) {
+  const vault = app.vault;
+  const files = vault.getFiles().filter((file) => /^(png|jpe?g|gif|webp|bmp|avif|svg)$/i.test(file.extension)).sort((a, b) => b.stat.mtime - a.stat.mtime || a.path.localeCompare(b.path));
+  const byPath = new Map(files.map((file) => [file.path, file]));
+  const selected = new Set(initial);
+  const preferred = imageFolder(app, files);
+  const modal = new Modal(app);
+  modal.modalEl.addClass("ad-media-modal");
+  modal.setTitle(multiple ? t("\u9009\u62E9\u5C01\u9762\u56FE\u7247") : t("\u9009\u62E9\u5934\u50CF"));
+  const root = modal.contentEl;
+  root.addClass("ad-media-picker");
+  const folder = el(root, "select", "dropdown");
+  folder.setAttribute("aria-label", t("\u56FE\u7247\u6587\u4EF6\u5939"));
+  const folders = /* @__PURE__ */ new Set();
+  for (const file of files) {
+    let path = file.path;
+    while (path.includes("/")) {
+      path = path.slice(0, path.lastIndexOf("/"));
+      if (folders.has(path)) break;
+      folders.add(path);
+    }
+  }
+  const option = (value, name) => {
+    const item = el(folder, "option", "", name);
+    item.value = value;
+    if (value === preferred) item.selected = true;
+  };
+  if (preferred) folders.add(preferred);
+  option("", t("\u5168\u90E8\u56FE\u7247"));
+  for (const path of [...folders].sort((a, b) => a.localeCompare(b))) option(path, path);
+  const search = el(root, "input");
+  search.type = "search";
+  search.placeholder = t("\u641C\u7D22\u56FE\u7247\u540D\u6216\u8DEF\u5F84");
+  search.setAttribute("aria-label", search.placeholder);
+  const chosen = el(root, "div", "ad-media-chosen");
+  const grid = el(root, "div", "ad-media-grid");
+  const actions = el(root, "div", "ad-media-actions");
+  const cancel = el(actions, "button", "", t("\u53D6\u6D88"));
+  const apply = el(actions, "button", "mod-cta", t("\u786E\u5B9A"));
+  const cards = /* @__PURE__ */ new Map();
+  const thumbnail = (parent, file) => {
+    const img = el(parent, "img");
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.alt = "";
+    img.src = vault.getResourcePath(file);
+  };
+  const updateSelection = () => {
+    chosen.empty();
+    chosen.hidden = !selected.size;
+    for (const path of selected) {
+      const file = byPath.get(path);
+      const remove = el(chosen, "button", "ad-media-remove");
+      remove.setAttribute("aria-label", t("\u79FB\u9664 {0}", path));
+      remove.title = path;
+      if (file) thumbnail(remove, file);
+      el(remove, "span", "", path.split("/").pop());
+      setIcon(el(remove, "i"), "x");
+      remove.addEventListener("click", () => {
+        selected.delete(path);
+        updateSelection();
+      });
+    }
+    chosen.scrollLeft = chosen.scrollWidth;
+    for (const [path, button] of cards) {
+      button.setAttribute("aria-pressed", String(selected.has(path)));
+    }
+    apply.setText(multiple ? t("\u786E\u5B9A\uFF08{0}\uFF09", selected.size) : t("\u786E\u5B9A"));
+  };
+  const renderFiles = () => {
+    grid.empty();
+    grid.scrollTop = 0;
+    cards.clear();
+    const prefix = folder.value ? folder.value + "/" : "";
+    const query = search.value.trim().toLowerCase();
+    const matches = files.filter((file) => file.path.startsWith(prefix) && file.path.toLowerCase().includes(query));
+    if (!matches.length) {
+      el(grid, "p", "", t("\u6CA1\u6709\u627E\u5230\u56FE\u7247\uFF0C\u8BF7\u5207\u6362\u6587\u4EF6\u5939\u6216\u66F4\u6539\u641C\u7D22\u8BCD\u3002"));
+      return;
+    }
+    let next = 0;
+    const appendBatch = () => {
+      const batch = matches.slice(next, next + 48);
+      next += batch.length;
+      for (const file of batch) {
+        const button = el(grid, "button", "ad-media-tile");
+        button.title = file.path;
+        button.setAttribute("aria-label", file.path);
+        button.setAttribute("aria-pressed", String(selected.has(file.path)));
+        thumbnail(button, file);
+        el(button, "span", "", file.name);
+        button.addEventListener("click", () => {
+          if (selected.has(file.path)) selected.delete(file.path);
+          else {
+            if (!multiple) selected.clear();
+            selected.add(file.path);
+          }
+          updateSelection();
+        });
+        cards.set(file.path, button);
+      }
+      if (next < matches.length) {
+        const more = el(grid, "button", "ad-media-more", t("\u663E\u793A\u66F4\u591A\u56FE\u7247"));
+        more.addEventListener("click", () => {
+          more.remove();
+          appendBatch();
+        });
+      }
+    };
+    appendBatch();
+  };
+  folder.addEventListener("change", renderFiles);
+  search.addEventListener("input", renderFiles);
+  cancel.addEventListener("click", () => modal.close());
+  apply.addEventListener("click", async () => {
+    apply.disabled = true;
+    try {
+      await save([...selected]);
+      modal.close();
+    } catch (error) {
+      apply.disabled = false;
+      new Notice(t("\u56FE\u7247\u8BBE\u7F6E\u4FDD\u5B58\u5931\u8D25\uFF0C\u8BF7\u91CD\u8BD5\u3002"));
+      console.error("[Daily Desk] Failed to save image selection", error);
+    }
+  });
+  modal.onClose = () => root.empty();
+  modal.open();
+  updateSelection();
+  renderFiles();
+}
 var AlexDeskSettingTab = class extends PluginSettingTab {
   constructor(app, plugin) {
     super(app, plugin);
@@ -5321,39 +5474,12 @@ var AlexDeskSettingTab = class extends PluginSettingTab {
     }
     let section = group(t("\u4E2A\u4EBA\u8D44\u6599"));
     this.text(section, t("\u79F0\u547C"), t("\u663E\u793A\u5728\u4E3B\u9875\u95EE\u5019\u4E2D\u3002"), "displayName");
-    new Setting(section).setName(t("\u5934\u50CF")).setDesc(this.plugin.settings.avatarPath || t("\u5C1A\u672A\u9009\u62E9\u5934\u50CF\uFF1B\u7559\u7A7A\u65F6\u663E\u793A\u540D\u5B57\u9996\u5B57\u3002")).addText((input) => input.setPlaceholder("Image/alex-desk-avatar.png").setValue(this.plugin.settings.avatarPath || "").onChange(async (value) => {
-      this.plugin.settings.avatarPath = value.trim();
-      await this.plugin.saveSettings();
-      this.plugin.refreshViews();
-    })).addButton((button) => button.setButtonText(t("\u9009\u62E9\u56FE\u7247")).onClick(() => {
-      const picker = document.createElement("input");
-      picker.type = "file";
-      picker.accept = "image/png,image/jpeg,image/webp,image/gif";
-      picker.style.display = "none";
-      containerEl.appendChild(picker);
-      const cleanup = () => picker.remove();
-      picker.addEventListener("change", async () => {
-        const file = picker.files?.[0];
-        if (!file) {
-          cleanup();
-          return;
-        }
-        await this.plugin.saveAvatar(file);
-        cleanup();
-        this.display();
-      }, { once: true });
-      picker.addEventListener("cancel", cleanup, { once: true });
-      picker.click();
-    }));
+    new Setting(section).setName(t("\u5934\u50CF")).setDesc(this.plugin.settings.avatarPath?.split("/").pop() || t("\u5C1A\u672A\u9009\u62E9\u5934\u50CF\uFF1B\u7559\u7A7A\u65F6\u663E\u793A\u540D\u5B57\u9996\u5B57\u3002")).addButton((button) => button.setButtonText(t("\u9009\u62E9\u56FE\u7247")).onClick(() => this.chooseImages(false)));
     this.renderAvatarCrop(section);
-    this.text(section, t("\u6BCF\u65E5\u63D0\u9192"), t("\u95EE\u5019\u4E0B\u65B9\u7684\u4E00\u53E5\u8BDD\u3002"), "motto");
     section = group(t("\u5C01\u9762\u4E0E\u5916\u89C2"));
     this.text(section, t("\u5C01\u9762\u6587\u6848"), t("\u663E\u793A\u5728\u6A2A\u5E45\u5E95\u90E8\u3002"), "heroCaption");
-    new Setting(section).setName(t("\u5C01\u9762\u56FE\u7247")).setDesc(t("\u6BCF\u884C\u586B\u5199\u4E00\u5F20\u4ED3\u5E93\u5185\u56FE\u7247\u8DEF\u5F84\u3002")).addTextArea((input) => input.setValue(this.plugin.settings.heroImages || "").onChange(async (value) => {
-      this.plugin.settings.heroImages = value;
-      await this.plugin.saveSettings();
-      this.plugin.refreshViews();
-    }));
+    const covers = coverPaths(this.app.vault, this.plugin.settings.heroImages);
+    new Setting(section).setName(t("\u5C01\u9762\u56FE\u7247")).setDesc(covers.length ? t("\u5DF2\u9009 {0} \u5F20\uFF0C\u6309\u9009\u62E9\u987A\u5E8F\u8F6E\u64AD\u3002", covers.length) : t("\u53EF\u4ECE\u4ED3\u5E93\u4E2D\u9009\u62E9\u591A\u5F20\u56FE\u7247\u3002")).addButton((button) => button.setButtonText(t("\u9009\u62E9\u5C01\u9762\u56FE\u7247")).onClick(() => this.chooseImages(true)));
     new Setting(section).setName(t("\u81EA\u52A8\u8F6E\u64AD")).addToggle((toggle) => toggle.setValue(this.plugin.settings.carouselEnabled).onChange(async (value) => {
       this.plugin.settings.carouselEnabled = value;
       await this.plugin.saveSettings();
@@ -5498,6 +5624,21 @@ var AlexDeskSettingTab = class extends PluginSettingTab {
       await this.plugin.saveSettings();
       this.plugin.refreshViews();
     }));
+  }
+  chooseImages(multiple) {
+    const settings = this.plugin.settings;
+    const current = multiple ? coverPaths(this.app.vault, settings.heroImages) : [settings.avatarPath].filter(Boolean);
+    openImagePicker(this.app, multiple, current, async (paths) => {
+      const changes = multiple ? { heroImages: paths.join("\n") } : { avatarPath: paths[0] || "" };
+      if (!multiple && changes.avatarPath !== settings.avatarPath) changes.avatarPositionY = 50;
+      if (multiple && settings.heroImagePath) changes.heroImagePath = "";
+      await this.plugin.saveData({ ...settings, ...changes });
+      Object.assign(settings, changes);
+      const scroll = this.containerEl.scrollTop;
+      this.display();
+      this.containerEl.scrollTop = scroll;
+      this.plugin.refreshViews();
+    });
   }
   renderAvatarCrop(containerEl) {
     const avatarUrl = this.plugin.resolveImage(this.plugin.settings.avatarPath);
@@ -5845,7 +5986,7 @@ var AlexDeskPlugin = class extends Plugin {
     return file instanceof TFile ? this.app.vault.getResourcePath(file) : "";
   }
   resolveHeroImages(noteEntries) {
-    return String(this.settings.heroImages || "").split(/\r?\n|,/).map((path) => normalizePath(path.trim())).filter(Boolean).map((path) => this.app.vault.getAbstractFileByPath(path)).filter((file) => file instanceof TFile).map((file) => {
+    return coverPaths(this.app.vault, this.settings.heroImages).map((path) => this.app.vault.getAbstractFileByPath(path)).filter((file) => file instanceof TFile).map((file) => {
       const noteEntry = noteEntries.find((entry) => entry.source.includes(file.path) || entry.source.includes(file.name) || entry.source.includes(file.basename));
       const frontmatter = noteEntry ? this.app.metadataCache.getFileCache(noteEntry.file)?.frontmatter : null;
       const rawDate = frontmatter?.date || frontmatter?.created || frontmatter?.createdAt;
@@ -6053,21 +6194,6 @@ var AlexDeskPlugin = class extends Plugin {
       return lines.join(eol);
     });
     this.refreshViews();
-  }
-  async saveAvatar(sourceFile) {
-    const folder = await this.ensureFolder("Image");
-    const rawExtension = sourceFile.name.split(".").pop()?.toLowerCase() || "png";
-    const extension = ["png", "jpg", "jpeg", "webp", "gif"].includes(rawExtension) ? rawExtension : "png";
-    const path = normalizePath(`${folder}/alex-desk-avatar.${extension}`);
-    const binary = await sourceFile.arrayBuffer();
-    const existing = this.app.vault.getAbstractFileByPath(path);
-    if (existing instanceof TFile) await this.app.vault.modifyBinary(existing, binary);
-    else await this.app.vault.createBinary(path, binary);
-    this.settings.avatarPath = path;
-    this.settings.avatarPositionY = 50;
-    await this.saveSettings();
-    this.refreshViews();
-    new Notice(t("\u5934\u50CF\u5DF2\u4FDD\u5B58\u5230\u672C\u5730\u4ED3\u5E93\u3002"));
   }
   async openToday() {
     const now = window.moment();

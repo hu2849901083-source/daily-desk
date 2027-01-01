@@ -1,9 +1,7 @@
-# Daily Desk 1.12.6
+# Daily Desk 1.12.7
 
-- Mobile settings are organized into seven sections, with switches beside their labels and full-width fields below their descriptions.
-- The avatar path and image picker use separate rows. Long paths, folder lists and text fields fit narrow screens.
-- Overview metrics wrap across lines, with an expandable reference for the six available keys.
+- Browse the vault’s attachment folder for an avatar or multiple covers. Switch folders, preview thumbnails and search filenames. Images are linked directly in selection order.
+- Removed the Daily reminder field and its line below the greeting. The cover caption can still be edited.
 
-- 手机设置分为个人资料、封面与外观、主页与统计、人生进度、热力图与声音、笔记与待办、通用设置七组。
-- 头像路径和选图按钮分行显示，长路径、文件夹列表和输入框适配窄屏。
-- 数据指标支持多行编辑，可展开查看六个指标名和对应含义。
+- 头像和封面可直接从 Obsidian 附件目录选取，支持切换文件夹、缩略图预览和搜索。头像单选，封面按选择顺序轮播，直接使用仓库原图。
+- 移除“每日提醒”设置和主页对应的句子，封面文案仍可独立设置。

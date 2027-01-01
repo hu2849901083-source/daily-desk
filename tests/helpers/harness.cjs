@@ -51,6 +51,7 @@ async function createHarness(code = 'en', saved = {}, notes = {}, mobile = false
   const sources = { ...notes };
   const app = {
     vault: {
+      getFiles: () => files,
       getMarkdownFiles: () => files.filter(f => f.extension === 'md'),
       cachedRead: async f => sources[f.path],
       getAbstractFileByPath: p => files.find(f => f.path === p),
@@ -78,7 +79,7 @@ async function createHarness(code = 'en', saved = {}, notes = {}, mobile = false
     constructor() { this.app = app; this.contentEl = document.body.createDiv(); }
   }
   class PluginSettingTab {
-    constructor() { this.containerEl = document.body.createDiv(); }
+    constructor(app) { this.app = app; this.containerEl = document.body.createDiv(); }
   }
   class Control {
     constructor(parent, tag = 'input') { this.node = parent.createEl(tag); this.inputEl = this.node; }
@@ -106,7 +107,18 @@ async function createHarness(code = 'en', saved = {}, notes = {}, mobile = false
     addSlider(callback) { return this.addText(callback); }
     addColorPicker(callback) { return this.addText(callback); }
   }
+  class Modal {
+    constructor(app) {
+      this.app = app;
+      this.modalEl = document.body.createDiv();
+      this.contentEl = this.modalEl.createDiv();
+    }
+    setTitle(title) { this.modalEl.setAttribute('aria-label', title); }
+    open() { document.body.appendChild(this.modalEl); }
+    close() { this.onClose?.(); this.modalEl.remove(); }
+  }
   const obsidian = {
+    Modal,
     Plugin, ItemView, PluginSettingTab, Setting, TFile,
     Platform: { isMobile: mobile },
     Notice: class { constructor(text) { app.lastNotice = text; } },

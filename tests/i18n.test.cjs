@@ -38,9 +38,9 @@ test('default text migrates once; custom text, paths and future explicit overrid
   assert.equal(i18n.migrateTextSettings(settings), true);
   assert.equal(settings.displayName, 'Alex');
   assert.equal(settings.todayTitle, '我的今天');
-  assert.equal(settings.motto, '');
+  assert.equal(settings.heroCaption, '');
   code = 'en';
-  assert.equal(i18n.settingText(settings, 'motto'), messages[defaultText.motto]);
+  assert.equal(i18n.settingText(settings, 'heroCaption'), messages[defaultText.heroCaption]);
   assert.equal(i18n.settingText(settings, 'todayTitle'), '我的今天');
   assert.equal(settings.dailyFolder, '每日随笔');
   assert.equal(settings.taskFolders, '项目\nProjects');
@@ -95,7 +95,8 @@ test('a restart in English preserves Chinese user text and Markdown task writeba
   assert.deepEqual(h.errors, []);
   assert.match(h.view.contentEl.textContent, /我的文字/);
   assert.match(h.view.contentEl.textContent, /整理笔记/);
-  assert.match(h.view.contentEl.textContent, /Make a little time/);
+  assert.equal(h.view.contentEl.querySelector('.ad-hero-caption').textContent, messages[defaultText.heroCaption]);
+  assert.doesNotMatch(h.view.contentEl.textContent, /Make a little time/);
   const data = await h.plugin.collectData();
   await h.plugin.toggleTask(data.taskQueue.pending[0]);
   assert.equal(h.sources['每日随笔/2026-08-27.md'], '- [x] 整理笔记\r\n- [x] 已完成\r\n');
@@ -127,7 +128,7 @@ test('a first install creates localized example notes and two ready-to-use banne
       const source = h.sources[`Daily Desk Examples/${name}`];
       assert.match(source, /Daily Desk Examples\/images\/(rainy-city|morning-blossom)\.webp/);
       assert.match(source, code === 'zh' ? /相对路径/ : /relative path/i);
-      assert.match(source, code === 'zh' ? /不要复制/ : /not an absolute path/i);
+      assert.match(source, code === 'zh' ? /选择封面图片/ : /choose cover images/i);
     }
     await h.view.render();
     assert.match(h.view.contentEl.textContent, new RegExp(expectedTitle));
