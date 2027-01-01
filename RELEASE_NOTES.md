@@ -1,5 +1,5 @@
-# Daily Desk 1.13.2
+# Daily Desk 1.13.3
 
-- Keep the robin moving throughout repeated essay taps and scrolling, then settle after interaction stops. Respect reduced-motion preferences.
+- Fix dark heatmap cells losing their spacing and showing inset frames. Use softer olive and terracotta intensity colors.
 
-- 随笔框连续点击和滑动时，知更鸟持续跳动，停止交互后收尾。遵循系统减少动态效果偏好。
+- 修复夜间热力格间距失效与多余内框，调整为柔和的橄榄绿和陶土红层级。

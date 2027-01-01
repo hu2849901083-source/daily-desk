@@ -3525,10 +3525,10 @@
   --ad-glass-strong:#3c464e;
   --ad-card:#414952;
   --ad-soft:#ffcf9418;
-  --ad-heat-1:#868673;
-  --ad-heat-2:#86ad8d;
-  --ad-heat-3:#c2d9ae;
-  --ad-heat-4:#f2927d;
+  --ad-heat-1:#74775c;
+  --ad-heat-2:#85936b;
+  --ad-heat-3:#b4bd8a;
+  --ad-heat-4:#c88272;
   --desk-rule:#ebe4bd30;
   --desk-fade:#03070e6b;
   --desk-dust:#0c121c4a;
@@ -3663,7 +3663,7 @@
 .ad-bookcloth.is-night .ad-life-progress .ad-life-wheel-glow {opacity:.04}
 .ad-bookcloth.is-night .ad-life-progress .ad-life-days-line {color:var(--ad-sub)}
 .ad-bookcloth.is-night .ad-life-progress .ad-life-head button,.ad-bookcloth.is-night .ad-heatmap-panel .ad-best-day {background:#ffe0af13;color:#f0d7af}
-.ad-bookcloth.is-night .ad-dashboard button.ad-heat-cell.heat-0{background:#53565a!important;box-shadow:inset 0 0 0 1px #ffebcd14}
+.ad-bookcloth.is-night .ad-dashboard button.ad-heat-cell.heat-0{background-color:#454b50!important;box-shadow:none}
 .ad-bookcloth .ad-heatmap-grid button.ad-heat-cell:focus-visible {outline-color:var(--pine)}
 .ad-bookcloth .ad-page :is(.ad-task-checkbox,.ad-write,.ad-task-copy,.ad-original):focus-visible{outline:2px solid var(--wine)}
 
