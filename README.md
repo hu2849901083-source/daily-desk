@@ -1,8 +1,8 @@
 # Daily Desk
 
-A local home for daily notes, tasks, and writing activity.
+A vintage Obsidian dashboard for daily notes, tasks, and writing activity, adapted for desktop, phones, and tablets.
 
-把每日笔记、待办与写作积累，收拢到一个本地主页。
+适配电脑、手机与平板的复古 Obsidian 主页，将每日笔记、待办与写作积累收拢在一起。
 
 [![Release](https://img.shields.io/github/v/release/hu2849901083-source/daily-desk)](https://github.com/hu2849901083-source/daily-desk/releases)
 [![License](https://img.shields.io/github/license/hu2849901083-source/daily-desk)](LICENSE)
@@ -17,9 +17,9 @@ English · 简体中文 · Windows / macOS / Linux / Android / iOS / iPadOS
 
 Screenshots use example content. / 截图使用示例内容。
 
-A British vintage desk with woven fabric, softly textured stationery, a robin stamp, and a small enamel day/night dial. Gentle motion and optional local interaction sounds add feedback.
+A British vintage desk with woven fabric, softly textured stationery, a robin stamp, with appearance that follows Obsidian. Gentle motion and optional local interaction sounds add feedback.
 
-英伦复古书桌风格，细织布底、柔和信纸、知更鸟邮票与小巧珐琅日月开关，配合轻盈动效和可选的本地交互音效。
+英伦复古书桌风格，细织布底、柔和信纸、知更鸟邮票，明暗配色自动跟随 Obsidian，配合轻盈动效和可选的本地交互音效。
 
 ## English
 
@@ -28,10 +28,10 @@ A British vintage desk with woven fabric, softly textured stationery, a robin st
 Daily Desk brings daily notes, Markdown tasks, character counts, a writing heatmap, and a life timeline into a single local dashboard. Statistics link back to their source notes. No Dataview, Templater, account, or cloud service is required.
 
 - Read today's note and open its source.
-- Collect tasks from the whole vault or selected folders. Check off tasks directly and see the five most recently completed items.
+- Collect tasks from the whole vault or selected folders. Check off tasks directly and scroll through all completed items.
 - Explore note counts, character totals and 12–52 weeks of writing activity.
 - Browse past dates with a timeline and calendar.
-- Customize the avatar, image carousel, elastic banner, and light/dark appearance.
+- Choose avatars and carousel covers directly from vault image folders. Appearance follows Obsidian automatically.
 - Optionally enable a desktop system audio visualizer with four styles, theme/custom colors, sensitivity control, and fade-out after ten seconds of silence.
 
 ### Language
@@ -75,10 +75,10 @@ All notes, statistics and settings stay local. On Windows, the visualizer starts
 Daily Desk 将每日笔记、Markdown 待办、字数统计、写作热力图和人生日期回看整合到一个本地主页。统计结果可以跳转至来源笔记，无需 Dataview、Templater、账户或云服务。
 
 - 阅读当日笔记并跳转原文。
-- 汇总全库或指定多个文件夹的待办，直接勾选，显示最近完成的五项。
+- 汇总全库或指定多个文件夹的待办，直接勾选，滚动查看全部已完成事项。
 - 查看笔记数量、字符数和最近 12–52 周的写作记录。
 - 使用日期滚轮和日历回看过去。
-- 自定义头像、图片轮播、弹性横幅、配色和昼夜模式。
+- 从仓库图片文件夹选择头像和轮播封面，明暗配色自动跟随 Obsidian。
 - 可选系统音频频谱：四种样式、主题/自定义颜色、灵敏度调节，以及静音十秒后渐隐。
 
 ### 自动跟随语言
@@ -143,10 +143,24 @@ Scan with a compatible payment app, or open an image to view it at full size. Ve
 
 请使用支持的支付应用扫码，或点击图片查看原图；确认付款前，请核对收款方及金额。付款由支付平台处理，插件不处理付款。
 
-### Mobile / 手机与平板
+## Mobile / 手机与平板
 
-Version 1.12.0 enables mobile installation with the same vintage design and core note, task, heatmap and calendar features. Controls adapt to touch and safe areas. System audio capture and its settings are omitted on mobile.
+Daily Desk adapts its vintage layout for Android phones, iPhone and tablets. The dashboard extends beneath floating navigation controls, with room for device safe areas. Header controls and the bottom dock fade away while scrolling and return when motion stops.
 
-1.12.0 开放移动端安装，延续复古设计与笔记、待办、热力图和日期回顾功能，适配触控与安全区域。手机和平板不提供系统音频捕捉及相关设置。
+- Read and scroll today’s note, with robin animation feedback. Use Continue to open the note for editing.
+- Tap larger heatmap cells to see the date and character count. Double-tap the same day to open its journal. Swipe horizontally to browse older weeks.
+- Scroll through all completed tasks and expand vault statistics to see their source notes.
+- Browse vault image folders for an avatar or multiple carousel covers. Mobile settings are grouped for narrow screens.
+- Life progress sits quietly in the cover’s lower-left corner. Light and dark colors follow Obsidian.
 
-Android tested on a USB-connected Xiaomi device. Phone/tablet responsive layouts were checked in Chromium. WebKit download timed out; iOS/iPadOS engine and hardware testing remain pending.
+Daily Desk 为安卓手机、iPhone 和平板适配复古主页排版。页面延伸到悬浮导航控件下方，并为系统安全区留出空间。滑动时顶部按钮和底部 Dock 柔和收起，停止后重新出现。
+
+- 随笔框支持阅读和滑动，点击与滑动触发知更鸟动效，通过“接着写”进入编辑。
+- 放大的热力格支持轻点查看日期和字数、双击打开当天日记，左右滑动回看往期。
+- 最近完成可滚动查看全部待办，笔记数据卡片可展开查看来源。
+- 头像和封面可直接浏览仓库图片文件夹，设置页按用途分组，适配窄屏。
+- 人生进度轻量显示在壁纸左下角，明暗配色自动跟随 Obsidian。
+
+Android interactions have been checked on a USB-connected Xiaomi phone, with additional narrow-screen and tablet layout checks in Chromium. iOS/iPadOS hardware verification is pending. System audio capture is available on desktop only.
+
+安卓交互已在 USB 连接的小米手机上验证，并用 Chromium 检查窄屏和平板布局。iOS/iPadOS 尚未完成真机验证。系统音频捕捉仅供桌面端使用。
