@@ -3862,7 +3862,6 @@ var DEFAULT_SETTINGS = {
   systemSpectrumColor: "",
   systemSpectrumStyle: "soft-bars",
   systemSpectrumThreshold: 12,
-  colorMode: "auto",
   palette: "reading",
   insightsTitle: "",
   insightMetrics: "notes,characters,monthUpdates,activeDays",
@@ -4079,6 +4078,15 @@ var AlexDeskView = class extends ItemView {
       this.bindMobileBars();
       this.bindMobileHeader();
     }
+    const observer = new MutationObserver(() => {
+      this.applyAppearance();
+      if (this.calendarLayer) {
+        this.calendarLayer.toggleClass("is-night", this.effectiveMode() === "night");
+        this.calendarLayer.toggleClass("is-day", this.effectiveMode() === "day");
+      }
+    });
+    observer.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    this.register(() => observer.disconnect());
     await this.render();
   }
   bindMobileHeader() {
@@ -4164,8 +4172,6 @@ var AlexDeskView = class extends ItemView {
     this.wheelAudioContext = null;
   }
   effectiveMode() {
-    if (this.plugin.settings.colorMode === "day") return "day";
-    if (this.plugin.settings.colorMode === "night") return "night";
     return document.body.classList.contains("theme-dark") ? "night" : "day";
   }
   applyAppearance() {
@@ -4305,41 +4311,6 @@ var AlexDeskView = class extends ItemView {
     const title = el(copy6, "h1");
     title.appendText(`${data.greeting}${language() === "zh" ? "\uFF0C" : ", "}`);
     el(title, "em", "", settingText(this.plugin.settings, "displayName"));
-    const tools = el(section, "div", "ad-greeting-tools");
-    el(tools, "span", "ad-desk-date", Platform?.isMobile ? (language() === "zh" ? "\u4EBA\u751F\u8FDB\u5EA6 \xB7 " : "Life timeline \xB7 ") + formatNumber(data.lifeProgress.hasBirthDate ? data.lifeProgress.livedDays : data.lifeProgress.journalSpanDays) + (language() === "zh" ? " \u5929" : " days") : [data.dateLabel, data.weekday].filter(Boolean).join(" \xB7 "));
-    const mode = el(tools, "button", "ad-tool-button");
-    this.syncModeButton(mode);
-    mode.addEventListener("click", () => this.toggleMode());
-  }
-  syncModeButton(button) {
-    const night = this.effectiveMode() === "night";
-    setIcon(button, night ? "sun" : "moon");
-    const label = language() === "zh" ? night ? "\u5207\u6362\u5230\u767D\u5929\u6A21\u5F0F" : "\u5207\u6362\u5230\u9ED1\u591C\u6A21\u5F0F" : night ? "Switch to day mode" : "Switch to night mode";
-    button.setAttribute("aria-label", label);
-    button.title = label;
-  }
-  async toggleMode() {
-    const previous = this.plugin.settings.colorMode;
-    const refresh = () => {
-      this.applyAppearance();
-      const mode = this.contentEl.querySelector(".ad-greeting-tools .ad-tool-button");
-      if (mode) this.syncModeButton(mode);
-      if (this.calendarLayer) {
-        const night = this.effectiveMode() === "night";
-        this.calendarLayer.classList.toggle("is-night", night);
-        this.calendarLayer.classList.toggle("is-day", !night);
-      }
-    };
-    this.plugin.settings.colorMode = this.effectiveMode() === "night" ? "day" : "night";
-    refresh();
-    try {
-      await this.plugin.saveSettings();
-    } catch (error) {
-      this.plugin.settings.colorMode = previous;
-      refresh();
-      console.error("[Daily Desk] Failed to save color mode", error);
-      new Notice(language() === "zh" ? "\u65E5\u591C\u8BBE\u7F6E\u672A\u80FD\u4FDD\u5B58\uFF0C\u5DF2\u6062\u590D\u539F\u6A21\u5F0F\u3002" : "Could not save the display mode. Previous mode restored.");
-    }
   }
   renderHero(parent, data) {
     const hero = el(parent, "section", "ad-hero");
@@ -4367,12 +4338,6 @@ var AlexDeskView = class extends ItemView {
         const panIcon = el(panHint, "i");
         setIcon(panIcon, "grip-horizontal");
         el(panHint, "span", "", t("\u4E0A\u4E0B\u62D6\u52A8\u53D6\u666F"));
-        const plate = el(slide, "span", "ad-image-plate");
-        el(plate, "time", "", item.date);
-        const source = el(plate, "span");
-        setIcon(source, item.noteFile ? "file-text" : "image");
-        const sourceName = el(source, "strong", "", item.noteFile?.basename || item.name);
-        sourceName.setAttribute("title", item.noteFile?.basename || item.name);
         slide.addEventListener("click", (event) => {
           if (slide.dataset.wasDragged === "true") {
             event.preventDefault();
@@ -4388,6 +4353,9 @@ var AlexDeskView = class extends ItemView {
     }
     el(hero, "div", "ad-hero-shade");
     el(hero, "div", "ad-hero-blur");
+    const progress = data.lifeProgress;
+    const days = progress.hasBirthDate ? progress.livedDays : progress.journalSpanDays;
+    el(parent, "div", "ad-cover-life", (language() === "zh" ? "\u4EBA\u751F\u8FDB\u5EA6 \xB7 " : "Life timeline \xB7 ") + formatNumber(days) + (language() === "zh" ? " \u5929" : " days"));
     const greetingCopy = parent.querySelector(".ad-greeting-copy");
     const heroCaption = settingText(this.plugin.settings, "heroCaption");
     if (heroCaption) {
@@ -5641,11 +5609,6 @@ var AlexDeskSettingTab = class extends PluginSettingTab {
         await this.plugin.saveSettings();
       }));
     }
-    new Setting(section).setName(t("\u663C\u591C\u6A21\u5F0F")).setDesc(t("\u81EA\u52A8\u6A21\u5F0F\u8DDF\u968F Obsidian\u3002")).addDropdown((dropdown) => dropdown.addOption("auto", t("\u8DDF\u968F Obsidian")).addOption("day", t("\u767D\u5929")).addOption("night", t("\u9ED1\u591C")).setValue(this.plugin.settings.colorMode).onChange(async (value) => {
-      this.plugin.settings.colorMode = value;
-      await this.plugin.saveSettings();
-      this.plugin.refreshViews();
-    }));
     section = group(t("\u4E3B\u9875\u4E0E\u7EDF\u8BA1"));
     this.text(section, t("\u6570\u636E\u6A21\u5757\u6807\u9898"), t("\u4F8B\u5982\uFF1A\u77E5\u8BC6\u6982\u89C8\u3001\u5199\u4F5C\u6570\u636E\u3001\u6211\u7684\u6C89\u6DC0\u3002"), "insightsTitle");
     const metrics = new Setting(section).setName(t("\u6570\u636E\u6307\u6807")).setDesc(mobile ? t("\u6309\u663E\u793A\u987A\u5E8F\u586B\u5199\u6307\u6807\u540D\uFF0C\u7528\u82F1\u6587\u9017\u53F7\u5206\u9694\u3002") : t("\u7528\u82F1\u6587\u9017\u53F7\u5206\u9694\uFF1Anotes\uFF08\u7B14\u8BB0\u6570\uFF09\u3001characters\uFF08\u603B\u5B57\u6570\uFF09\u3001monthUpdates\uFF08\u672C\u6708\u66F4\u65B0\uFF09\u3001activeDays\uFF08\u6C89\u6DC0\u5929\u6570\uFF09\u3001todayCharacters\uFF08\u4ECA\u65E5\u5B57\u6570\uFF09\u3001monthCharacters\uFF08\u672C\u6708\u5B57\u6570\uFF09\u3002"));

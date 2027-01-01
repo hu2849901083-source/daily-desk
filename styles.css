@@ -4095,3 +4095,5 @@
 
 .is-mobile .workspace-leaf-content[data-type="alex-desk-view"] .ad-cover .ad-greeting .ad-greeting-tools {top:var(--ad-tools-top,calc(var(--ad-bar-top) + var(--ad-bar-height) + 10px));}
 .is-mobile .view-actions .ad-mobile-return {position:relative;inset:auto;width:var(--icon-size,24px);height:var(--icon-size,24px);min-height:0;padding:var(--size-2-2,4px);border-radius:var(--clickable-icon-radius,4px);background:transparent;box-shadow:none;box-sizing:content-box;}
+
+.ad-bookcloth .ad-cover .ad-cover-life {position:absolute;left:var(--edge);bottom:58px;z-index:6;padding:7px 12px;border-radius:8px;background:#211e18a6;color:#fff0d2;font:14px/1.4 var(--book);backdrop-filter:blur(8px);pointer-events:none;}

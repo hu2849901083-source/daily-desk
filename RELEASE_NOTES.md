@@ -1,5 +1,5 @@
-# Daily Desk 1.13.4
+# Daily Desk 1.13.5
 
-- Place the mobile life counter below the native header. Register Back to Daily Desk as a native view action so themes lay it out beside their menu.
+- Move life progress to the lower-left cover position and remove the source-note badge. Follow Obsidian appearance automatically and remove manual mode controls.
 
-- 手机人生进度与昼夜按钮避让原生工具栏。返回主页按钮加入笔记页原生操作区，由主题统一排列。
+- 人生进度移至壁纸左下角，移除来源笔记标记。配色自动跟随 Obsidian，移除主页和设置中的手动昼夜切换。

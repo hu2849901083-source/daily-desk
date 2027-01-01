@@ -33,7 +33,7 @@ for (const lang of ['zh', 'en']) {
     tab.display();
     tab.display();
     const root = tab.containerEl;
-    assert.equal(root.querySelectorAll('.ad-settings-group .setting-item').length, 25);
+    assert.equal(root.querySelectorAll('.ad-settings-group .setting-item').length, 24);
     assert.equal(root.querySelectorAll('.ad-metric-help code').length, 6);
     assert.ok(root.querySelector('.ad-settings-group input[type="date"]'));
     assert.equal(root.querySelector('.ad-settings-heading').textContent, lang === 'zh' ? '个人资料' : 'Profile');

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.13.5 — 2027-01-01
+
+- Move life progress to the lower-left cover position and remove the source-note badge. Follow Obsidian appearance automatically and remove manual mode controls.
+
+- 人生进度移至壁纸左下角，移除来源笔记标记。配色自动跟随 Obsidian，移除主页和设置中的手动昼夜切换。
+
 ## 1.13.4 — 2027-01-01
 
 - Place the mobile life counter below the native header. Register Back to Daily Desk as a native view action so themes lay it out beside their menu.
