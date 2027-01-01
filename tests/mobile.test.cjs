@@ -96,3 +96,26 @@ test('mobile controls stay hidden until both the finger and momentum stop', asyn
   assert.equal(hidden(), false);
   assert.equal(timers.size, 0);
 });
+
+for (const mobile of [false, true]) test((mobile ? 'mobile' : 'desktop') + ' cover and appearance controls stay platform-specific', async () => {
+  const h = await createHarness('en', {colorMode:'night'}, {}, mobile);
+  h.document.body.classList.remove('theme-dark');
+  await h.view.render();
+  const root = h.view.contentEl;
+  assert.equal(!!root.querySelector('.ad-cover-life'), mobile);
+  assert.equal(!!root.querySelector('.ad-desk-date'), !mobile);
+  assert.equal(!!root.querySelector('.ad-greeting-tools .ad-tool-button'), !mobile);
+  assert.equal(h.view.effectiveMode(), mobile ? 'day' : 'night');
+  h.document.body.classList.add('theme-dark');
+  assert.equal(h.view.effectiveMode(), 'night');
+  const tab = h.plugin.settingTab;
+  tab.display();
+  assert.equal(Array.from(tab.containerEl.querySelectorAll('.setting-item strong')).some(el => el.textContent === 'Appearance'), !mobile);
+  const cover = h.document.createElement('div');
+  h.view.renderHero(cover, {heroImages:[{name:'test.png',path:'test.png',url:'test.png',date:'2027'}],lifeProgress:{journalSpanDays:2}});
+  assert.equal(!!cover.querySelector('.ad-image-plate'), !mobile);
+  if (!mobile) {
+    await h.view.toggleMode();
+    assert.equal(h.view.effectiveMode(), 'day');
+  }
+});

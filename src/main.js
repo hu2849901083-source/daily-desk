@@ -46,6 +46,7 @@ const DEFAULT_SETTINGS = {
   systemSpectrumColor: "",
   systemSpectrumStyle: "soft-bars",
   systemSpectrumThreshold: 12,
+  colorMode: "auto",
   palette: "reading",
   insightsTitle: "",
   insightMetrics: "notes,characters,monthUpdates,activeDays",
@@ -246,6 +247,8 @@ class AlexDeskView extends ItemView {
     }
     const observer = new MutationObserver(() => {
       this.applyAppearance();
+      const button = this.contentEl.querySelector(".ad-greeting-tools .ad-tool-button");
+      if (button) this.syncModeButton(button);
       if (this.calendarLayer) {
         this.calendarLayer.toggleClass("is-night", this.effectiveMode() === "night");
         this.calendarLayer.toggleClass("is-day", this.effectiveMode() === "day");
@@ -339,6 +342,8 @@ class AlexDeskView extends ItemView {
     this.wheelAudioContext = null;
   }
   effectiveMode() {
+    const mode = this.plugin.settings.colorMode;
+    if (!Platform?.isMobile && (mode === "day" || mode === "night")) return mode;
     return document.body.classList.contains("theme-dark") ? "night" : "day";
   }
   applyAppearance() {
@@ -480,6 +485,42 @@ class AlexDeskView extends ItemView {
     title.appendText(`${data.greeting}${language() === "zh" ? "\uFF0C" : ", "}`);
     el(title, "em", "", settingText(this.plugin.settings, "displayName"));
 
+    if (Platform?.isMobile) return;
+    const tools = el(section, "div", "ad-greeting-tools");
+    el(tools, "span", "ad-desk-date", [data.dateLabel, data.weekday].filter(Boolean).join(" · "));
+    const mode = el(tools, "button", "ad-tool-button");
+    this.syncModeButton(mode);
+    mode.addEventListener("click", () => this.toggleMode());
+  }
+  syncModeButton(button) {
+    const night = this.effectiveMode() === "night";
+    setIcon(button, night ? "sun" : "moon");
+    const label = language() === "zh" ? (night ? "切换到白天模式" : "切换到黑夜模式") : (night ? "Switch to day mode" : "Switch to night mode");
+    button.setAttribute("aria-label", label);
+    button.title = label;
+  }
+  async toggleMode() {
+    const previous = this.plugin.settings.colorMode;
+    const refresh = () => {
+      this.applyAppearance();
+      const mode = this.contentEl.querySelector(".ad-greeting-tools .ad-tool-button");
+      if (mode) this.syncModeButton(mode);
+      if (this.calendarLayer) {
+        const night = this.effectiveMode() === "night";
+        this.calendarLayer.classList.toggle("is-night", night);
+        this.calendarLayer.classList.toggle("is-day", !night);
+      }
+    };
+    this.plugin.settings.colorMode = this.effectiveMode() === "night" ? "day" : "night";
+    refresh();
+    try {
+      await this.plugin.saveSettings();
+    } catch (error) {
+      this.plugin.settings.colorMode = previous;
+      refresh();
+      console.error("[Daily Desk] Failed to save color mode", error);
+      new Notice(language() === "zh" ? "日夜设置未能保存，已恢复原模式。" : "Could not save the display mode. Previous mode restored.");
+    }
   }
   renderHero(parent, data) {
     const hero = el(parent, "section", "ad-hero");
@@ -507,6 +548,14 @@ class AlexDeskView extends ItemView {
         const panIcon = el(panHint, "i");
         setIcon(panIcon, "grip-horizontal");
         el(panHint, "span", "", t("\u4E0A\u4E0B\u62D6\u52A8\u53D6\u666F"));
+        if (!Platform?.isMobile) {
+          const plate = el(slide, "span", "ad-image-plate");
+          el(plate, "time", "", item.date);
+          const source = el(plate, "span");
+          setIcon(source, item.noteFile ? "file-text" : "image");
+          const sourceName = el(source, "strong", "", item.noteFile?.basename || item.name);
+          sourceName.setAttribute("title", item.noteFile?.basename || item.name);
+        }
         slide.addEventListener("click", (event) => {
           if (slide.dataset.wasDragged === "true") {
             event.preventDefault();
@@ -522,9 +571,11 @@ class AlexDeskView extends ItemView {
     }
     el(hero, "div", "ad-hero-shade");
     el(hero, "div", "ad-hero-blur");
-    const progress = data.lifeProgress;
-    const days = progress.hasBirthDate ? progress.livedDays : progress.journalSpanDays;
-    el(parent, "div", "ad-cover-life", (language() === "zh" ? "人生进度 · " : "Life timeline · ") + formatNumber(days) + (language() === "zh" ? " 天" : " days"));
+    if (Platform?.isMobile) {
+      const progress = data.lifeProgress;
+      const days = progress.hasBirthDate ? progress.livedDays : progress.journalSpanDays;
+      el(parent, "div", "ad-cover-life", (language() === "zh" ? "人生进度 · " : "Life timeline · ") + formatNumber(days) + (language() === "zh" ? " 天" : " days"));
+    }
     const greetingCopy = parent.querySelector(".ad-greeting-copy");
     const heroCaption = settingText(this.plugin.settings, "heroCaption");
     if (heroCaption) {
@@ -1881,6 +1932,22 @@ class AlexDeskSettingTab extends PluginSettingTab {
           await this.plugin.saveSettings();
         }));
 
+    }
+
+    if (!mobile) {
+      new Setting(section)
+        .setName(t("昼夜模式"))
+        .setDesc(t("自动模式跟随 Obsidian。"))
+        .addDropdown((dropdown) => dropdown
+          .addOption("auto", t("跟随 Obsidian"))
+          .addOption("day", t("白天"))
+          .addOption("night", t("黑夜"))
+          .setValue(this.plugin.settings.colorMode)
+          .onChange(async (value) => {
+            this.plugin.settings.colorMode = value;
+            await this.plugin.saveSettings();
+            this.plugin.refreshViews();
+          }));
     }
 
     section = group(t("主页与统计"));

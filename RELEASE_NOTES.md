@@ -1,6 +1,4 @@
-# Daily Desk 1.13.6
+# Daily Desk 1.13.7
 
-- Hide both native header action groups and the dock together, with a slower fade. Restore controls 650 ms after scrolling ends.
-
-- 壁纸人生进度改为细分隔线与轻量文字，去掉明显的深色底块。
-- 右上角主题操作按钮与左侧按钮、Dock 同步收起，使用柔和淡入淡出，停止滚动 650 毫秒后恢复。
+- Restore the cover source, date, weekday and appearance controls on desktop. Phones and tablets keep the life counter and follow Obsidian.
+- 电脑端恢复封面来源、日期星期、昼夜按钮及模式设置。手机和平板保留封面人生进度，自动跟随 Obsidian 明暗模式。

@@ -17,9 +17,9 @@ English · 简体中文 · Windows / macOS / Linux / Android / iOS / iPadOS
 
 Screenshots use example content. / 截图使用示例内容。
 
-A British vintage desk with woven fabric, softly textured stationery, a robin stamp, with appearance that follows Obsidian. Gentle motion and optional local interaction sounds add feedback.
+A British vintage desk with woven fabric, softly textured stationery, and a robin stamp. Gentle motion and optional local interaction sounds add feedback.
 
-英伦复古书桌风格，细织布底、柔和信纸、知更鸟邮票，明暗配色自动跟随 Obsidian，配合轻盈动效和可选的本地交互音效。
+英伦复古书桌风格，细织布底、柔和信纸、知更鸟邮票，配合轻盈动效和可选的本地交互音效。
 
 ## English
 
@@ -31,7 +31,7 @@ Daily Desk brings daily notes, Markdown tasks, character counts, a writing heatm
 - Collect tasks from the whole vault or selected folders. Check off tasks directly and scroll through all completed items.
 - Explore note counts, character totals and 12–52 weeks of writing activity.
 - Browse past dates with a timeline and calendar.
-- Choose avatars and carousel covers directly from vault image folders. Appearance follows Obsidian automatically.
+- Choose avatars and carousel covers directly from vault image folders. Desktop shows the cover source, date and weekday. Choose light, dark or automatic mode on desktop. Phones and tablets follow Obsidian automatically.
 - Optionally enable a desktop system audio visualizer with four styles, theme/custom colors, sensitivity control, and fade-out after ten seconds of silence.
 
 ### Language
@@ -78,7 +78,7 @@ Daily Desk 将每日笔记、Markdown 待办、字数统计、写作热力图和
 - 汇总全库或指定多个文件夹的待办，直接勾选，滚动查看全部已完成事项。
 - 查看笔记数量、字符数和最近 12–52 周的写作记录。
 - 使用日期滚轮和日历回看过去。
-- 从仓库图片文件夹选择头像和轮播封面，明暗配色自动跟随 Obsidian。
+- 从仓库图片文件夹选择头像和轮播封面。电脑端显示封面来源、日期和星期，支持白天、黑夜或跟随 Obsidian。手机和平板自动跟随 Obsidian。
 - 可选系统音频频谱：四种样式、主题/自定义颜色、灵敏度调节，以及静音十秒后渐隐。
 
 ### 自动跟随语言
