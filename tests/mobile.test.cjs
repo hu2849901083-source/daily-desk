@@ -60,7 +60,7 @@ test('mobile controls stay hidden until both the finger and momentum stop', asyn
     listeners.set(name, callback);
   };
   h.window.setTimeout = (callback, ms) => {
-    assert.equal(ms, 200);
+    assert.equal(ms, 650);
     timers.set(++id, callback);
     return id;
   };

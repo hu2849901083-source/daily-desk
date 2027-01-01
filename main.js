@@ -4115,7 +4115,7 @@ var AlexDeskView = class extends ItemView {
     };
     const scheduleShow = () => {
       window.clearTimeout(timer);
-      if (!touching) timer = window.setTimeout(show, 200);
+      if (!touching) timer = window.setTimeout(show, 650);
     };
     const onScroll = (event) => {
       const hidden = root.hasClass(moving);

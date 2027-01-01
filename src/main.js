@@ -281,7 +281,7 @@ class AlexDeskView extends ItemView {
     };
     const scheduleShow = () => {
       window.clearTimeout(timer);
-      if (!touching) timer = window.setTimeout(show, 200);
+      if (!touching) timer = window.setTimeout(show, 650);
     };
     const onScroll = (event) => {
       // Ignore programmatic positioning of the heatmap and other nested lists on load.
