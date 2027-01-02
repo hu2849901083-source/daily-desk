@@ -4115,3 +4115,47 @@
 .is-mobile .view-actions .ad-mobile-return {position:relative;inset:auto;width:var(--icon-size,24px);height:var(--icon-size,24px);min-height:0;padding:var(--size-2-2,4px);border-radius:var(--clickable-icon-radius,4px);background:transparent;box-shadow:none;box-sizing:content-box;}
 
 .ad-bookcloth .ad-cover .ad-cover-life {position:absolute;left:var(--edge);bottom:58px;z-index:6;padding:3px 0 3px 9px;border-inline-start:1px solid #fff0d24d;border-radius:0;background:transparent;color:#fff0d2cf;font:12px/1.5 var(--book);letter-spacing:.06em;text-shadow:0 1px 5px #15130ec2;pointer-events:none;}
+
+/* Mobile cover: separate the visible marks from their touch targets. */
+.is-mobile .ad-bookcloth .ad-page .ad-cover .ad-hero .ad-carousel {
+  bottom:48px;
+  gap:0;
+  max-width:min(42%, 164px);
+}
+.is-mobile .ad-bookcloth .ad-hero .ad-carousel button.ad-carousel-arrow {
+  flex:0 0 36px;
+  min-width:0;
+  height:44px;
+  padding:0;
+}
+.is-mobile .ad-bookcloth .ad-carousel-arrow svg {width:13px;height:13px}
+.is-mobile .ad-bookcloth .ad-hero .ad-dots {
+  gap:0;
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+.is-mobile .ad-bookcloth .ad-dots::-webkit-scrollbar {display:none}
+.is-mobile .ad-bookcloth .ad-carousel .ad-dots button {
+  display:grid;
+  place-items:center;
+  flex:0 0 12px;
+  width:12px;
+  min-width:0;
+  height:44px;
+  padding:0;
+  background:transparent!important;
+  box-shadow:none!important;
+  transform:none;
+}
+.is-mobile .ad-bookcloth .ad-dots button::before {
+  content:"";
+  width:4px;
+  height:4px;
+  border-radius:4px;
+  background:#fff2d98c;
+  box-shadow:0 1px 3px #180f074d;
+}
+.is-mobile .ad-bookcloth .ad-dots button.is-active::before {
+  width:10px;
+  background:#fff2d9;
+}

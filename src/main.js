@@ -726,6 +726,13 @@ class AlexDeskView extends ItemView {
   }
   updateHeroDots() {
     this.heroDots?.forEach((dot4, index) => dot4.toggleClass("is-active", index === this.heroIndex));
+    if (Platform?.isMobile) {
+      const active = this.heroDots?.[this.heroIndex];
+      const strip = active?.parentElement;
+      if (strip && strip.scrollWidth > strip.clientWidth) {
+        strip.scrollLeft += active.getBoundingClientRect().left - strip.getBoundingClientRect().left + (active.offsetWidth - strip.clientWidth) / 2;
+      }
+    }
   }
   activateHeroMesh() {
     const token = ++this.heroMeshToken;
